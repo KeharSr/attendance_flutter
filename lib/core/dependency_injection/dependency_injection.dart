@@ -21,6 +21,7 @@ import 'package:attendance_flutter/features/dashboard/data/repository/attendance
 import 'package:attendance_flutter/features/dashboard/domain/usecase/clockin_usecase.dart';
 import 'package:attendance_flutter/features/dashboard/domain/usecase/clockout_usecase.dart';
 import 'package:attendance_flutter/features/dashboard/domain/usecase/today_attendance_usecase.dart';
+import 'package:attendance_flutter/features/dashboard/domain/usecase/attendance_history_usecase.dart';
 import 'package:attendance_flutter/features/dashboard/presentation/view_model/state/attendance_state.dart';
 import 'package:attendance_flutter/features/dashboard/presentation/view_model/view_model/attendance_view_model.dart';
 import 'package:attendance_flutter/features/leave/data/data_source/leave_data_source.dart';
@@ -155,6 +156,12 @@ final clockOutUseCaseProvider = Provider(
 final todayAttendanceUsecaseProvider = Provider(
   (ref) => TodayAttendanceUsecase(
     iAttendanceRepository: ref.read(attendanceRepositoyImplProvider),
+  ),
+);
+
+final attendanceHistoryUsecaseProvider = Provider(
+  (ref) => AttendanceHistoryUsecase(
+    repository: ref.read(attendanceRepositoyImplProvider),
   ),
 );
 

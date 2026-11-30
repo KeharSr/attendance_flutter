@@ -18,6 +18,7 @@ class ApiEndpoints {
   static const String clockIn = "$baseUrl/attendance/clockin";
   static const String clockOut = "$baseUrl/attendance/clockout";
   static const String todayAttendance = "$baseUrl/attendance/today";
+  static const String attendanceHistory = "$baseUrl/attendance/history";
 
   // =======================leave routes========================
   static const String leaveRequest = "$baseUrl/leave/request";

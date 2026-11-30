@@ -7,6 +7,21 @@ class StubAttendanceRepository implements IAttendanceRepository {
   Either<Failure, AttendanceEntity?> result = const Right(null);
   Future<Either<Failure, AttendanceEntity?>> Function()? onFetch;
   int fetches = 0;
+  Either<Failure, List<AttendanceEntity>> historyResult = const Right([]);
+  final historyRanges = <(DateTime, DateTime)>[];
+  Future<Either<Failure, List<AttendanceEntity>>> Function(DateTime, DateTime)?
+  onHistory;
+
+  @override
+  Future<Either<Failure, List<AttendanceEntity>>> getAttendanceHistory({
+    required DateTime startDate,
+    required DateTime endDate,
+  }) async {
+    historyRanges.add((startDate, endDate));
+    return onHistory == null
+        ? historyResult
+        : await onHistory!(startDate, endDate);
+  }
 
   @override
   Future<Either<Failure, AttendanceEntity?>> getTodayAttendance() async {

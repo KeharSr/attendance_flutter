@@ -70,4 +70,28 @@ class AttendanceRepositoryImpl implements IAttendanceRepository {
       );
     }
   }
+
+  @override
+  Future<Either<Failure, List<AttendanceEntity>>> getAttendanceHistory({
+    required DateTime startDate,
+    required DateTime endDate,
+  }) async {
+    try {
+      final records = await _attendanceDataSource.fetchAttendanceHistory(
+        startDate: startDate,
+        endDate: endDate,
+      );
+      return Right(records.map((record) => record.toEntity()).toList());
+    } on ApiException catch (error) {
+      return Left(
+        ServerFailure(message: error.message, statusCode: error.statusCode),
+      );
+    } catch (_) {
+      return const Left(
+        ServerFailure(
+          message: 'Unable to load attendance history. Please try again.',
+        ),
+      );
+    }
+  }
 }

@@ -14,4 +14,9 @@ abstract interface class IAttendanceDataSource {
   });
 
   Future<AttendanceModel?> fetchTodayAttendance();
+
+  Future<List<AttendanceModel>> fetchAttendanceHistory({
+    required DateTime startDate,
+    required DateTime endDate,
+  });
 }

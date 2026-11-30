@@ -1,5 +1,6 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:attendance_flutter/core/common/app_theme.dart';
+
 import 'package:attendance_flutter/features/dashboard/presentation/view_model/widgets/attendance_clock.dart';
 import 'package:attendance_flutter/core/common/app_snackbar.dart';
 import 'package:attendance_flutter/core/common/date_time_utils.dart';
@@ -8,6 +9,8 @@ import 'package:attendance_flutter/features/dashboard/presentation/view_model/st
 import 'package:flutter/material.dart';
 import 'package:attendance_flutter/features/dashboard/presentation/view_model/view_model/dashboard_navigation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'attendance_history_view.dart';
 
 const _ink = Color(0xFF182230);
 const _muted = Color(0xFF667085);
@@ -237,9 +240,26 @@ class _DashboardHomeViewState extends ConsumerState<DashboardHomeView> {
                         },
                 ),
                 const SizedBox(height: 24),
-                const _SectionTitle(
-                  'Attendance summary',
-                  subtitle: 'Your latest recorded session',
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 12,
+                  children: [
+                    const _SectionTitle(
+                      'Attendance summary',
+                      subtitle: 'Your latest recorded session',
+                    ),
+                    TextButton.icon(
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const AttendanceHistoryView(),
+                        ),
+                      ),
+                      icon: const Icon(LucideIcons.arrowRight, size: 16),
+                      iconAlignment: IconAlignment.end,
+                      label: const Text('View history'),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 12),
                 _Surface(

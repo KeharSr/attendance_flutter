@@ -16,4 +16,9 @@ abstract interface class IAttendanceRepository {
   });
 
   Future<Either<Failure, AttendanceEntity?>> getTodayAttendance();
+
+  Future<Either<Failure, List<AttendanceEntity>>> getAttendanceHistory({
+    required DateTime startDate,
+    required DateTime endDate,
+  });
 }
