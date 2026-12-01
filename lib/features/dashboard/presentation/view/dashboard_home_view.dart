@@ -1,5 +1,4 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:attendance_flutter/features/holiday/presentation/widgets/holiday_section.dart';
 import 'package:attendance_flutter/core/common/app_theme.dart';
 
 import 'package:attendance_flutter/features/dashboard/presentation/view_model/widgets/attendance_clock.dart';
@@ -11,7 +10,6 @@ import 'package:flutter/material.dart';
 import 'package:attendance_flutter/features/dashboard/presentation/view_model/view_model/dashboard_navigation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'attendance_history_view.dart';
 import 'profile_view.dart';
 
 const _ink = Color(0xFF182230);
@@ -37,12 +35,8 @@ class _DashboardHomeViewState extends ConsumerState<DashboardHomeView> {
     });
   }
 
-  Future<void> _refresh() async {
-    await Future.wait([
-      ref.read(attendanceViewModelProvider.notifier).todayAttendance(),
-      ref.read(holidayViewModelProvider.notifier).getHolidays(),
-    ]);
-  }
+  Future<void> _refresh() =>
+      ref.read(attendanceViewModelProvider.notifier).todayAttendance();
 
   void _refreshForNewDay() {
     final attendance = ref.read(attendanceViewModelProvider);
@@ -246,52 +240,6 @@ class _DashboardHomeViewState extends ConsumerState<DashboardHomeView> {
                         },
                 ),
                 const SizedBox(height: 24),
-                Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: 12,
-                  children: [
-                    const _SectionTitle(
-                      'Attendance summary',
-                      subtitle: 'Your latest recorded session',
-                    ),
-                    TextButton.icon(
-                      onPressed: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => const AttendanceHistoryView(),
-                        ),
-                      ),
-                      icon: const Icon(LucideIcons.arrowRight, size: 16),
-                      iconAlignment: IconAlignment.end,
-                      label: const Text('View history'),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                _Surface(
-                  child: Column(
-                    children: [
-                      _SessionRow(
-                        icon: LucideIcons.logIn,
-                        label: 'Clock in',
-                        value: start == null
-                            ? 'Not recorded'
-                            : DateTimeUtils.formatTime(start),
-                        date: start,
-                      ),
-                      const Divider(height: 25, color: Color(0xFFF0F3F7)),
-                      _SessionRow(
-                        icon: LucideIcons.logOut,
-                        label: 'Clock out',
-                        value: end == null
-                            ? (working ? 'In progress' : 'Not recorded')
-                            : DateTimeUtils.formatTime(end),
-                        date: end,
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 28),
                 const _SectionTitle(
                   'Quick access',
                   subtitle: 'Everything you need for your workday',
@@ -360,7 +308,6 @@ class _DashboardHomeViewState extends ConsumerState<DashboardHomeView> {
                   },
                 ),
                 const SizedBox(height: 24),
-                const HolidaySection(),
               ],
             ),
           ),
@@ -411,59 +358,6 @@ class _SectionTitle extends StatelessWidget {
       ),
       const SizedBox(height: 4),
       Text(subtitle, style: const TextStyle(color: _muted, fontSize: 13)),
-    ],
-  );
-}
-
-class _SessionRow extends StatelessWidget {
-  const _SessionRow({
-    required this.icon,
-    required this.label,
-    required this.value,
-    this.date,
-  });
-  final IconData icon;
-  final String label;
-  final String value;
-  final DateTime? date;
-  @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      Container(
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
-          color: AppColors.accentLight,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Icon(icon, color: AppColors.accent, size: 19),
-      ),
-      const SizedBox(width: 12),
-      Expanded(
-        child: Text(label, style: const TextStyle(color: _muted, fontSize: 12)),
-      ),
-      const SizedBox(width: 8),
-      Flexible(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Text(
-              value,
-              textAlign: TextAlign.right,
-              style: const TextStyle(
-                color: _ink,
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            if (date != null)
-              Text(
-                DateTimeUtils.formatDate(date!),
-                textAlign: TextAlign.right,
-                style: const TextStyle(color: _muted, fontSize: 12),
-              ),
-          ],
-        ),
-      ),
     ],
   );
 }

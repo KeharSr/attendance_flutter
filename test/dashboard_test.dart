@@ -1,7 +1,6 @@
 import 'helpers/attendance_repository_stub.dart';
 
 import 'package:attendance_flutter/features/dashboard/domain/usecase/today_attendance_usecase.dart';
-import 'package:attendance_flutter/features/dashboard/domain/usecase/attendance_history_usecase.dart';
 import 'package:attendance_flutter/core/dependency_injection/dependency_injection.dart';
 import 'package:attendance_flutter/core/service/shared_prefs/app_shared_prefs.dart';
 import 'package:attendance_flutter/features/dashboard/presentation/view/dashboard_home_view.dart';
@@ -48,9 +47,6 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
-        attendanceHistoryUsecaseProvider.overrideWithValue(
-          AttendanceHistoryUsecase(repository: StubAttendanceRepository()),
-        ),
         todayAttendanceUsecaseProvider.overrideWithValue(
           TodayAttendanceUsecase(
             iAttendanceRepository: StubAttendanceRepository(),
@@ -84,22 +80,6 @@ void main() {
     await tester.pump();
     expect(find.text('Good morning, Test.'), findsOneWidget);
     expect(find.text('Clock in'), findsWidgets);
-    await tester.scrollUntilVisible(
-      find.text('View history'),
-      150,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.tap(find.text('View history'));
-    await tester.pumpAndSettle();
-    expect(find.text('My attendance'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('No records found'),
-      150,
-      scrollable: find.byType(Scrollable).first,
-    );
-    expect(find.text('No records found'), findsOneWidget);
-    await tester.pageBack();
-    await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
       find.text('Plan your time off'),
       150,
