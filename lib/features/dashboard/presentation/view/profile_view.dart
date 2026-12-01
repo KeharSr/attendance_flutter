@@ -1,9 +1,20 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:attendance_flutter/core/common/app_snackbar.dart';
 import 'package:attendance_flutter/core/common/app_theme.dart';
+import 'package:attendance_flutter/core/common/app_top_bar.dart';
 import 'package:attendance_flutter/core/dependency_injection/dependency_injection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+class ProfilePage extends StatelessWidget {
+  const ProfilePage({super.key});
+
+  @override
+  Widget build(BuildContext context) => const Scaffold(
+    appBar: AppTopBar(title: 'Profile', automaticallyImplyLeading: true),
+    body: SafeArea(top: false, child: ProfileView()),
+  );
+}
 
 class ProfileView extends ConsumerStatefulWidget {
   const ProfileView({super.key});

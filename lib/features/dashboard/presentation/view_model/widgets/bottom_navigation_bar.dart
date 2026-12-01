@@ -79,9 +79,9 @@ class CustomNavigationBar extends StatelessWidget {
             label: 'Missing',
           ),
           NavigationDestination(
-            icon: Icon(LucideIcons.user),
-            selectedIcon: Icon(LucideIcons.user),
-            label: 'Profile',
+            icon: Icon(LucideIcons.settings),
+            selectedIcon: Icon(LucideIcons.settings),
+            label: 'Settings',
           ),
         ],
       ),

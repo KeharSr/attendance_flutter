@@ -398,7 +398,9 @@ void main() {
       expect(find.byType(DashboardView), findsOneWidget);
       container
           .read(dashboardNavigationProvider.notifier)
-          .select(DashboardTab.profile);
+          .select(DashboardTab.settings);
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(InkWell, 'Profile'));
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Sign out'));
       await tester.pumpAndSettle();

@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-enum DashboardTab { home, overtime, leave, missing, profile }
+enum DashboardTab { home, overtime, leave, missing, settings }
 
 final dashboardNavigationProvider =
     NotifierProvider.autoDispose<DashboardNavigation, DashboardTab>(

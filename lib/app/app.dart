@@ -25,6 +25,15 @@ class _AppState extends ConsumerState<App> {
     final isUserLoggedIn = ref.watch(authSessionProvider);
     final authState = ref.watch(authViewModelProvider);
 
+    ref.listen(authSessionProvider, (previous, next) {
+      if (previous == true && !next) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted || ref.read(authSessionProvider)) return;
+          navigator.currentState?.popUntil((route) => route.isFirst);
+        });
+      }
+    });
+
     return MaterialApp(
       navigatorKey: navigator,
       scaffoldMessengerKey: _messengerKey,

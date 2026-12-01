@@ -474,10 +474,10 @@ void main() {
       );
       container
           .read(dashboardNavigationProvider.notifier)
-          .select(DashboardTab.profile);
+          .select(DashboardTab.settings);
       await tester.pump(const Duration(milliseconds: 2400));
       await tester.pumpAndSettle();
-      expect(find.text('profile'), findsOneWidget);
+      expect(find.text('settings'), findsOneWidget);
       expect(
         container.read(notificationViewModelProvider).pendingTap,
         isNotNull,
@@ -488,7 +488,7 @@ void main() {
       expect(container.read(notificationViewModelProvider).pendingTap, isNull);
       container
           .read(dashboardNavigationProvider.notifier)
-          .select(DashboardTab.profile);
+          .select(DashboardTab.settings);
       repository.foregroundEvents.add(
         const AppNotification(type: 'clock_out', title: 'Time to clock out'),
       );
@@ -499,7 +499,7 @@ void main() {
       expect(find.text('home'), findsOneWidget);
       container
           .read(dashboardNavigationProvider.notifier)
-          .select(DashboardTab.profile);
+          .select(DashboardTab.settings);
       repository.openedEvents.add(const AppNotification(type: 'clock_in'));
       await tester.pumpAndSettle();
       expect(find.text('home'), findsOneWidget);

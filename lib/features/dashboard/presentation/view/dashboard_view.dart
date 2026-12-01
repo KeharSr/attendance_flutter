@@ -7,7 +7,7 @@ import 'package:attendance_flutter/features/leave/presentation/view/leave_view.d
 import 'package:attendance_flutter/features/missing_attendance/presentation/view/missing_attendance_view.dart';
 import 'package:attendance_flutter/features/notifications/presentation/widgets/notification_view.dart';
 import 'package:attendance_flutter/features/overtime/presentation/view/overtime_view.dart';
-import 'package:attendance_flutter/features/dashboard/presentation/view/profile_view.dart';
+import 'package:attendance_flutter/features/settings/presentation/view/settings_view.dart';
 import 'package:attendance_flutter/features/dashboard/presentation/view_model/widgets/bottom_navigation_bar.dart';
 import 'package:attendance_flutter/features/dashboard/presentation/view_model/view_model/dashboard_navigation.dart';
 import 'package:flutter/material.dart';
@@ -28,7 +28,7 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
     'Overtime',
     'Leave',
     'Missing attendance',
-    'Profile',
+    'Settings',
   ];
 
   @override
@@ -70,7 +70,7 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
           DashboardTab.overtime => const OvertimeView(),
           DashboardTab.leave => const LeaveView(),
           DashboardTab.missing => const MissingAttendanceView(),
-          DashboardTab.profile => const ProfileView(),
+          DashboardTab.settings => const SettingsView(),
         },
       ),
       bottomNavigationBar: CustomNavigationBar(

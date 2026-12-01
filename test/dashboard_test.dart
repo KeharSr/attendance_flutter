@@ -84,7 +84,11 @@ void main() {
     await tester.pump();
     expect(find.text('Good morning, Test.'), findsOneWidget);
     expect(find.text('Clock in'), findsWidgets);
-    await tester.scrollUntilVisible(find.text('View history'), 150);
+    await tester.scrollUntilVisible(
+      find.text('View history'),
+      150,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.text('View history'));
     await tester.pumpAndSettle();
     expect(find.text('My attendance'), findsOneWidget);
@@ -96,7 +100,11 @@ void main() {
     expect(find.text('No records found'), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('Plan your time off'), 150);
+    await tester.scrollUntilVisible(
+      find.text('Plan your time off'),
+      150,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.pumpAndSettle();
     await Scrollable.ensureVisible(
       tester.element(find.text('Plan your time off')),

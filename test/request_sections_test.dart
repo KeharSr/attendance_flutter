@@ -266,7 +266,7 @@ void main() {
         ),
       ),
     );
-    for (final label in ['Home', 'Overtime', 'Leave', 'Missing', 'Profile']) {
+    for (final label in ['Home', 'Overtime', 'Leave', 'Missing', 'Settings']) {
       expect(find.text(label), findsOneWidget);
     }
     await tester.tap(find.text('Leave'));

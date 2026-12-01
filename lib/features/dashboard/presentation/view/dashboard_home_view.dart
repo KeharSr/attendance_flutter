@@ -1,4 +1,5 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:attendance_flutter/features/holiday/presentation/widgets/holiday_section.dart';
 import 'package:attendance_flutter/core/common/app_theme.dart';
 
 import 'package:attendance_flutter/features/dashboard/presentation/view_model/widgets/attendance_clock.dart';
@@ -11,6 +12,7 @@ import 'package:attendance_flutter/features/dashboard/presentation/view_model/vi
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'attendance_history_view.dart';
+import 'profile_view.dart';
 
 const _ink = Color(0xFF182230);
 const _muted = Color(0xFF667085);
@@ -35,8 +37,12 @@ class _DashboardHomeViewState extends ConsumerState<DashboardHomeView> {
     });
   }
 
-  Future<void> _refresh() =>
-      ref.read(attendanceViewModelProvider.notifier).todayAttendance();
+  Future<void> _refresh() async {
+    await Future.wait([
+      ref.read(attendanceViewModelProvider.notifier).todayAttendance(),
+      ref.read(holidayViewModelProvider.notifier).getHolidays(),
+    ]);
+  }
 
   void _refreshForNewDay() {
     final attendance = ref.read(attendanceViewModelProvider);
@@ -339,11 +345,11 @@ class _DashboardHomeViewState extends ConsumerState<DashboardHomeView> {
                                   title: 'My profile',
                                   subtitle: 'Your employee details',
                                   color: AppColors.accent,
-                                  onTap: () => ref
-                                      .read(
-                                        dashboardNavigationProvider.notifier,
-                                      )
-                                      .select(DashboardTab.profile),
+                                  onTap: () => Navigator.of(context).push(
+                                    MaterialPageRoute<void>(
+                                      builder: (_) => const ProfilePage(),
+                                    ),
+                                  ),
                                 ),
                               ]
                               .map(
@@ -354,6 +360,7 @@ class _DashboardHomeViewState extends ConsumerState<DashboardHomeView> {
                   },
                 ),
                 const SizedBox(height: 24),
+                const HolidaySection(),
               ],
             ),
           ),

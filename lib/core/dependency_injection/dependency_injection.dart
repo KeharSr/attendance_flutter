@@ -45,6 +45,12 @@ import 'package:attendance_flutter/features/overtime/domain/usecase/overtime_req
 import 'package:attendance_flutter/features/overtime/presentation/view_model/state/overtime_state.dart';
 import 'package:attendance_flutter/features/overtime/presentation/view_model/view_model/overtime_view_model.dart';
 import 'package:dio/dio.dart';
+import 'package:attendance_flutter/features/holiday/data/data_source/holiday_data_source.dart';
+import 'package:attendance_flutter/features/holiday/data/repository/holiday_repository_impl.dart';
+import 'package:attendance_flutter/features/holiday/domain/repository/holiday_repository.dart';
+import 'package:attendance_flutter/features/holiday/domain/usecase/get_holidays_usecase.dart';
+import 'package:attendance_flutter/features/holiday/presentation/view_model/state/holiday_state.dart';
+import 'package:attendance_flutter/features/holiday/presentation/view_model/view_model/holiday_view_model.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -173,6 +179,24 @@ final attendanceViewModelProvider =
 final currentTimeProvider = StreamProvider.autoDispose<DateTime>((ref) {
   return Stream.periodic(const Duration(seconds: 1), (_) => DateTime.now());
 });
+
+// ================================= Holiday Provider =================================
+
+final holidayDataSourceProvider = Provider(
+  (ref) => HolidayDataSource(apiClient: ref.read(apiClientProvider)),
+);
+
+final holidayRepositoryProvider = Provider<IHolidayRepository>(
+  (ref) =>
+      HolidayRepositoryImpl(dataSource: ref.read(holidayDataSourceProvider)),
+);
+
+final getHolidaysUsecaseProvider = Provider(
+  (ref) => GetHolidaysUsecase(repository: ref.read(holidayRepositoryProvider)),
+);
+
+final holidayViewModelProvider =
+    NotifierProvider<HolidayViewModel, HolidayState>(HolidayViewModel.new);
 
 // ================================= Leave Provider =================================
 
@@ -313,7 +337,7 @@ final loginWithBiometricsUsecaseProvider = Provider(
 );
 final disableBiometricAndLogoutUsecaseProvider = Provider(
   (ref) =>
-      DisableBiometricAndLogoutUsecase (ref.read(authRepositoryImplProvider)),
+      DisableBiometricAndLogoutUsecase(ref.read(authRepositoryImplProvider)),
 );
 
 final clearExpiredSessionUsecaseProvider = Provider(

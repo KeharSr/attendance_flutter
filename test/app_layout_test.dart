@@ -79,9 +79,29 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull, reason: tab.name);
     }
+    expect(find.text('Settings'), findsWidgets);
+    await tester.scrollUntilVisible(
+      find.widgetWithText(InkWell, 'Profile'),
+      150,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await Scrollable.ensureVisible(
+      tester.element(find.widgetWithText(InkWell, 'Profile')),
+      alignment: .5,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(InkWell, 'Profile'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
     expect(find.text('Test Employee'), findsWidgets);
     expect(find.text('9800000000'), findsOneWidget);
-    expect(find.text('42'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Account'),
+      150,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Account'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 }

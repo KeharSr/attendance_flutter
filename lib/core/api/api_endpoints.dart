@@ -1,8 +1,8 @@
 class ApiEndpoints {
   ApiEndpoints._();
 
-  static const String baseUrl = 'https://api.hrms.gadgetbyte.com.np/api/v1';
-  // static const String baseUrl = 'http://10.0.2.2:5000/api/v1';
+  // static const String baseUrl = 'https://api.hrms.gadgetbyte.com.np/api/v1';
+  static const String baseUrl = 'http://10.0.2.2:5000/api/v1';
 
   static const String createUser = "$baseUrl/users/createUser";
 
@@ -19,6 +19,10 @@ class ApiEndpoints {
   static const String clockOut = "$baseUrl/attendance/clockout";
   static const String todayAttendance = "$baseUrl/attendance/today";
   static const String attendanceHistory = "$baseUrl/attendance/history";
+
+  // ===============================holidays routes=====================
+  static String holidays(String organizationId) =>
+      '$baseUrl/user/holidays/${Uri.encodeComponent(organizationId)}';
 
   // =======================leave routes========================
   static const String leaveRequest = "$baseUrl/leave/request";

@@ -12,6 +12,8 @@ class AuthApiModel {
   @JsonKey(name: 'password', defaultValue: '')
   final String password;
   final String? role;
+  @JsonKey(name: 'organization_id')
+  final String? organizationId;
 
   AuthApiModel({
     required this.id,
@@ -19,6 +21,7 @@ class AuthApiModel {
     required this.phone,
     required this.password,
     required this.role,
+    this.organizationId,
   });
 
   static String? _idFromJson(Object? value) => value?.toString();
@@ -38,6 +41,7 @@ class AuthApiModel {
       phone: entity.phone,
       password: entity.password,
       role: entity.role ?? "employee",
+      organizationId: entity.organizationId,
     );
   }
 
@@ -49,6 +53,7 @@ class AuthApiModel {
       phone: phone,
       password: password,
       role: role,
+      organizationId: organizationId,
     );
   }
 }

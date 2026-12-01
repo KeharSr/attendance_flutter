@@ -6,7 +6,7 @@ class SharedPrefsKeys {
   static const String userPhoneKey = 'user_phone';
   static const String userNameKey = 'user_name';
   static const String userIdKey = 'user_id';
-
+  static const String organizationIdKey = 'organization_id';
 }
 
 class AppSharedPrefs {
@@ -18,11 +18,20 @@ class AppSharedPrefs {
     required String userId,
     required String name,
     required String phone,
+    String? organizationId,
   }) async {
     await _sharedPreferences.setBool(SharedPrefsKeys.isUserLoggedIn, true);
     await _sharedPreferences.setString(SharedPrefsKeys.userPhoneKey, phone);
     await _sharedPreferences.setString(SharedPrefsKeys.userNameKey, name);
     await _sharedPreferences.setString(SharedPrefsKeys.userIdKey, userId);
+    if (organizationId == null || organizationId.trim().isEmpty) {
+      await _sharedPreferences.remove(SharedPrefsKeys.organizationIdKey);
+    } else {
+      await _sharedPreferences.setString(
+        SharedPrefsKeys.organizationIdKey,
+        organizationId.trim(),
+      );
+    }
   }
 
   bool isUserLoggedIn() {
@@ -41,13 +50,14 @@ class AppSharedPrefs {
     return _sharedPreferences.getString(SharedPrefsKeys.userIdKey);
   }
 
- 
+  String? getOrganizationId() =>
+      _sharedPreferences.getString(SharedPrefsKeys.organizationIdKey);
 
   Future<void> removeSession() async {
     await _sharedPreferences.remove(SharedPrefsKeys.isUserLoggedIn);
     await _sharedPreferences.remove(SharedPrefsKeys.userPhoneKey);
     await _sharedPreferences.remove(SharedPrefsKeys.userNameKey);
     await _sharedPreferences.remove(SharedPrefsKeys.userIdKey);
-
+    await _sharedPreferences.remove(SharedPrefsKeys.organizationIdKey);
   }
 }

@@ -28,6 +28,7 @@ class SavedAuthSessionLocalDataSource implements AuthSessionLocalDataSource {
       phone: phone,
       password: '',
       role: null,
+      organizationId: _preferences.getOrganizationId(),
     );
   }
 
@@ -36,6 +37,7 @@ class SavedAuthSessionLocalDataSource implements AuthSessionLocalDataSource {
     userId: user.id ?? '',
     name: user.name,
     phone: user.phone,
+    organizationId: user.organizationId,
   );
   @override
   Future<void> clear() => _preferences.removeSession();
