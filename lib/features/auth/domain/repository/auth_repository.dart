@@ -12,7 +12,6 @@ abstract class IAuthRepository {
   });
   Future<Either<Failure, String>> logoutUser();
 
-  /// The saved user, or null when they must sign in or unlock first.
   Future<Either<Failure, AuthEntity?>> getResumableUser();
   Future<Either<Failure, Unit>> clearExpiredSession();
   Future<Either<Failure, BiometricStatus>> getBiometricStatus();
@@ -22,4 +21,21 @@ abstract class IAuthRepository {
     required String currentPassword,
     required String password,
   });
+  Future<Either<Failure, bool>> uploadProfilePicture({
+    required String profileUrl,
+  });
+
+  /// The saved photo URL, or null when the user has not uploaded one.
+  Future<Either<Failure, String?>> getProfilePicture();
+
+  /// A short-lived private link, or null when nothing has been uploaded.
+  Future<Either<Failure, String?>> getCitizenship();
+
+  /// Uploads the image at [filePath] and returns its new private link.
+  Future<Either<Failure, String?>> uploadCitizenship({
+    required String filePath,
+  });
+
+  /// Removes the temporary copy of the photo from the device.
+  Future<void> deleteCitizenshipPhoto(String filePath);
 }

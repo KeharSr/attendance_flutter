@@ -14,4 +14,9 @@ abstract class IAuthDataSource {
     required String currentPassword,
     required String password,
   });
+  Future<bool> uploadProfilePicture({required String profileUrl});
+  Future<String?> getProfilePicture();
+  Future<String?> getCitizenship();
+  Future<String?> uploadCitizenship({required String filePath});
+  Future<void> deleteCitizenshipPhoto(String filePath);
 }

@@ -14,6 +14,8 @@ class ApiEndpoints {
 
   static const String registerDevice = '$baseUrl/notifications/register';
   static const String unregisterDevice = '$baseUrl/notifications/unregister';
+  static const String profilePicture = "$baseUrl/users/profilePicture";
+  static const String citizenship = "$baseUrl/users/citizenship";
 
   // =======================attendance routes========================
   static const String clockIn = "$baseUrl/attendance/clockin";

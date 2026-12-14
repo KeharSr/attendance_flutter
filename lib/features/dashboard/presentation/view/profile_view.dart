@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:image_picker/image_picker.dart';
@@ -9,13 +10,10 @@ import 'package:attendance_flutter/core/common/request_form_ui.dart';
 import 'package:attendance_flutter/core/common/app_theme.dart';
 import 'package:attendance_flutter/core/common/app_top_bar.dart';
 import 'package:attendance_flutter/core/dependency_injection/dependency_injection.dart';
+import 'package:attendance_flutter/features/auth/presentation/view_model/view_model/auth_view_model.dart';
+import 'package:attendance_flutter/features/auth/presentation/widgets/citizenship_section.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-/// UI only. Backend hooks are marked with `TODO(backend)`:
-///  - saving / uploading the profile photo
-///  - changing the password
-/// Needs `image_picker` in pubspec.yaml (for camera / gallery).
 
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
@@ -35,53 +33,30 @@ class ProfileView extends ConsumerStatefulWidget {
 }
 
 class _ProfileViewState extends ConsumerState<ProfileView> {
-  final _picker = ImagePicker();
-  String? _imagePath;
+  late final AuthViewModel _viewModel;
 
   @override
   void initState() {
     super.initState();
+    _viewModel = ref.read(authViewModelProvider.notifier);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
-        ref.read(authViewModelProvider.notifier).loadBiometricStatus();
+        _viewModel.loadBiometricStatus();
+        _viewModel.loadProfilePicture();
+        _viewModel.openCitizenship();
       }
     });
   }
 
+  @override
+  void dispose() {
+    // State cannot change while the widget tree is being torn down.
+    scheduleMicrotask(_viewModel.closeCitizenship);
+    super.dispose();
+  }
+
   // ---------------------------------------------------------------- photo --
-  Future<void> _pickImage(ImageSource source) async {
-    try {
-      final file = await _picker.pickImage(
-        source: source,
-        maxWidth: 800,
-        maxHeight: 800,
-        imageQuality: 80,
-      );
-      if (file == null) return;
-      // TODO(backend): upload / persist the photo here.
-      if (mounted) {
-        setState(() => _imagePath = file.path);
-        AppSnackBar.success(context, 'Profile photo updated.');
-      }
-    } catch (_) {
-      if (mounted) {
-        AppSnackBar.error(
-          context,
-          'Could not access the photo. Check permissions.',
-        );
-      }
-    }
-  }
-
-  Future<void> _removeImage() async {
-    // TODO(backend): delete the stored photo here.
-    if (mounted) {
-      setState(() => _imagePath = null);
-      AppSnackBar.success(context, 'Profile photo removed.');
-    }
-  }
-
-  void _showPhotoOptions() {
+  void _showPhotoOptions(ValueChanged<ImageSource> onSelected) {
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -96,7 +71,7 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
                 label: 'Take a photo',
                 onTap: () {
                   Navigator.pop(sheetContext);
-                  _pickImage(ImageSource.camera);
+                  onSelected(ImageSource.camera);
                 },
               ),
               _SheetOption(
@@ -104,19 +79,9 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
                 label: 'Choose from gallery',
                 onTap: () {
                   Navigator.pop(sheetContext);
-                  _pickImage(ImageSource.gallery);
+                  onSelected(ImageSource.gallery);
                 },
               ),
-              if (_imagePath != null)
-                _SheetOption(
-                  icon: LucideIcons.trash2,
-                  label: 'Remove photo',
-                  color: AppColors.danger,
-                  onTap: () {
-                    Navigator.pop(sheetContext);
-                    _removeImage();
-                  },
-                ),
             ],
           ),
         ),
@@ -131,11 +96,9 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
       isScrollControlled: true,
       showDragHandle: true,
       builder: (_) => _ChangePasswordSheet(
-        onSubmit: (current, next) async {
-          ref
-              .read(authViewModelProvider.notifier)
-              .resetUserPassword(currentPassword: current, password: next);
-        },
+        onSubmit: (current, next) => ref
+            .read(authViewModelProvider.notifier)
+            .resetUserPassword(currentPassword: current, password: next),
         onSuccess: () {
           if (mounted) {
             AppSnackBar.success(context, 'Password changed successfully.');
@@ -155,7 +118,9 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
           previous?.errorMessage != next.errorMessage) {
         AppSnackBar.error(context, next.errorMessage!);
       }
-      if (next.successMessage == 'Biometric sign-in enabled.' &&
+      if ((next.successMessage == 'Biometric sign-in enabled.' ||
+              next.successMessage == 'Profile photo updated.' ||
+              next.successMessage == 'Citizenship uploaded.') &&
           previous?.successMessage != next.successMessage) {
         AppSnackBar.success(context, next.successMessage!);
       }
@@ -164,8 +129,21 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
     final savedName = prefs.getUserName()?.trim() ?? '';
     final name = savedName.isEmpty ? 'Employee' : savedName;
     final phone = prefs.getUserPhone()?.trim();
-    final hasImage = _imagePath != null && File(_imagePath!).existsSync();
-    final busy = auth.isLoading || auth.isLoggingOut || auth.isBiometricLoading;
+    final photoPath = auth.profilePhotoPath;
+    final photoUrl = auth.profilePhotoUrl;
+    final ImageProvider? photo =
+        photoPath != null && File(photoPath).existsSync()
+        ? FileImage(File(photoPath))
+        : photoUrl != null
+        ? NetworkImage(photoUrl)
+        : null;
+    final visiblePhoto = auth.isUploadingPhoto ? null : photo;
+    final busy =
+        auth.isLoading ||
+        auth.isLoggingOut ||
+        auth.isBiometricLoading ||
+        auth.isUploadingPhoto ||
+        auth.isUploadingCitizenship;
 
     return Align(
       alignment: Alignment.topCenter,
@@ -181,11 +159,17 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
                   CircleAvatar(
                     radius: 32,
                     backgroundColor: AppColors.accentLight,
-                    backgroundImage: hasImage
-                        ? FileImage(File(_imagePath!))
-                        : null,
-                    child: hasImage
+                    // The initial below stays visible if the photo fails to load.
+                    foregroundImage: visiblePhoto,
+                    onForegroundImageError: visiblePhoto == null
                         ? null
+                        : (_, _) {},
+                    child: auth.isUploadingPhoto
+                        ? const SizedBox(
+                            width: 24,
+                            height: 24,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
                         : Text(
                             name.characters.first.toUpperCase(),
                             style: AppText.title.copyWith(
@@ -201,13 +185,23 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
                       children: [
                         Text(name, style: AppText.title),
                         TextButton(
-                          onPressed: _showPhotoOptions,
+                          onPressed: busy
+                              ? null
+                              : () => _showPhotoOptions(
+                                  _viewModel.pickProfilePicture,
+                                ),
                           style: TextButton.styleFrom(
                             padding: EdgeInsets.zero,
                             minimumSize: const Size(48, 36),
                             alignment: Alignment.centerLeft,
                           ),
-                          child: Text(hasImage ? 'Change photo' : 'Add photo'),
+                          child: Text(
+                            auth.isUploadingPhoto
+                                ? 'Uploading...'
+                                : photo == null
+                                ? 'Add photo'
+                                : 'Change photo',
+                          ),
                         ),
                       ],
                     ),
@@ -241,6 +235,15 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
               const Text(
                 'To update your details, contact your HR administrator.',
                 style: AppText.caption,
+              ),
+              const SizedBox(height: 28),
+              CitizenshipSection(
+                auth: auth,
+                busy: busy,
+                onChoosePhoto: () =>
+                    _showPhotoOptions(_viewModel.pickCitizenshipPhoto),
+                onUpload: _viewModel.uploadCitizenship,
+                onRetry: _viewModel.loadCitizenship,
               ),
               const SizedBox(height: 28),
               const AppSectionTitle('Security'),
@@ -469,17 +472,15 @@ class _SheetOption extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onTap,
-    this.color,
   });
   final IconData icon;
   final String label;
   final VoidCallback onTap;
-  final Color? color;
 
   @override
   Widget build(BuildContext context) => ListTile(
-    leading: Icon(icon, size: 20, color: color ?? AppColors.muted),
-    title: Text(label, style: AppText.label.copyWith(color: color)),
+    leading: Icon(icon, size: 20, color: AppColors.muted),
+    title: Text(label, style: AppText.label),
     onTap: onTap,
   );
 }

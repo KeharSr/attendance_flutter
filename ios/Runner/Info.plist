@@ -94,6 +94,13 @@
     <key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
     <string>GBN HR uses background location access to verify workplace attendance when required, including when the app is not actively open.</string>
 
+    <!-- Profile and Citizenship Photo Permissions -->
+    <key>NSCameraUsageDescription</key>
+    <string>GBN HR uses your camera so you can take a profile photo and a photo of your citizenship document.</string>
+
+    <key>NSPhotoLibraryUsageDescription</key>
+    <string>GBN HR accesses your photo library so you can choose a profile photo and a photo of your citizenship document.</string>
+
     <!-- Face ID Permission -->
     <key>NSFaceIDUsageDescription</key>
     <string>Use Face ID to quickly and securely log in to your GBN HR account.</string>

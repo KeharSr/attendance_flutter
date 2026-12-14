@@ -3,8 +3,10 @@ import 'package:attendance_flutter/core/service/token_storage/secure_token_local
 import 'package:attendance_flutter/features/auth/data/data_source/biometric_local_data_source.dart';
 import 'package:attendance_flutter/features/auth/data/data_source/auth_session_local_data_source.dart';
 import 'package:attendance_flutter/features/auth/domain/usecase/biometric_usecases.dart';
+import 'package:attendance_flutter/features/auth/domain/usecase/get_profile_picture_usecase.dart';
 import 'package:attendance_flutter/features/auth/domain/usecase/logout_user_usecase.dart';
 import 'package:attendance_flutter/features/auth/domain/usecase/reset_password_usecase.dart';
+import 'package:attendance_flutter/features/auth/domain/usecase/upload_profile_usecases.dart';
 import 'package:attendance_flutter/features/missing_attendance/domain/usecase/delete_missing_attendance_usecase.dart';
 import 'package:attendance_flutter/features/missing_attendance/domain/usecase/edit_missing_attendance_usecase.dart';
 import 'package:attendance_flutter/features/leave/domain/usecase/delete_leave_usecase.dart';
@@ -53,6 +55,7 @@ import 'package:attendance_flutter/features/holiday/domain/usecase/get_holidays_
 import 'package:attendance_flutter/features/holiday/presentation/view_model/state/holiday_state.dart';
 import 'package:attendance_flutter/features/holiday/presentation/view_model/view_model/holiday_view_model.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -62,6 +65,10 @@ final dioProvider = Provider((ref) {
 
 final localAuthProvider = Provider((ref) {
   return LocalAuthentication();
+});
+
+final imagePickerProvider = Provider((ref) {
+  return ImagePicker();
 });
 
 final sharedPreferencesProvider = Provider<SharedPreferences>((ref) {
@@ -132,6 +139,42 @@ final resetPasswordUserUseCaseProvider = Provider<ResetPasswordUsecase>((ref) {
     authRepository: ref.read(authRepositoryImplProvider),
   );
 });
+
+final uploadProfilePictureUsecaseProvider =
+    Provider<UploadProfilePictureUsecase>((ref) {
+      return UploadProfilePictureUsecase(
+        authRepository: ref.read(authRepositoryImplProvider),
+      );
+    });
+
+final getProfilePictureUsecaseProvider = Provider<GetProfilePictureUsecase>((
+  ref,
+) {
+  return GetProfilePictureUsecase(
+    authRepository: ref.read(authRepositoryImplProvider),
+  );
+});
+
+final getCitizenshipUsecaseProvider = Provider<GetCitizenshipUsecase>((ref) {
+  return GetCitizenshipUsecase(
+    authRepository: ref.read(authRepositoryImplProvider),
+  );
+});
+
+final uploadCitizenshipUsecaseProvider = Provider<UploadCitizenshipUsecase>((
+  ref,
+) {
+  return UploadCitizenshipUsecase(
+    authRepository: ref.read(authRepositoryImplProvider),
+  );
+});
+
+final deleteCitizenshipPhotoUsecaseProvider =
+    Provider<DeleteCitizenshipPhotoUsecase>((ref) {
+      return DeleteCitizenshipPhotoUsecase(
+        authRepository: ref.read(authRepositoryImplProvider),
+      );
+    });
 
 final getResumableUserUsecaseProvider = Provider(
   (ref) => GetResumableUserUsecase(ref.read(authRepositoryImplProvider)),

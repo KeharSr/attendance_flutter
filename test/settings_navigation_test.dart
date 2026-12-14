@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'helpers/attendance_repository_stub.dart';
+import 'helpers/citizenship_stub.dart';
 
 void main() {
   testWidgets(
@@ -21,6 +22,9 @@ void main() {
         ProviderScope(
           overrides: [
             sharedPreferencesProvider.overrideWithValue(prefs),
+            getCitizenshipUsecaseProvider.overrideWithValue(
+              StubGetCitizenshipUsecase(),
+            ),
             attendanceHistoryUsecaseProvider.overrideWithValue(
               AttendanceHistoryUsecase(repository: StubAttendanceRepository()),
             ),

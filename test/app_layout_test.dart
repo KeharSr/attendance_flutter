@@ -1,4 +1,5 @@
 import 'helpers/attendance_repository_stub.dart';
+import 'helpers/citizenship_stub.dart';
 
 import 'package:attendance_flutter/features/dashboard/domain/usecase/today_attendance_usecase.dart';
 import 'package:attendance_flutter/core/common/app_theme.dart';
@@ -46,6 +47,9 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
+        getCitizenshipUsecaseProvider.overrideWithValue(
+          StubGetCitizenshipUsecase(),
+        ),
         leaveViewModelProvider.overrideWith(_Leave.new),
         overtimeViewModelProvider.overrideWith(_Overtime.new),
         missingAttendanceViewModelProvider.overrideWith(_Missing.new),
