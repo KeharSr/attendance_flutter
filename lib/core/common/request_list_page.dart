@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'app_theme.dart';
@@ -65,27 +65,25 @@ class RequestListPageState extends State<RequestListPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+                        padding: const EdgeInsets.fromLTRB(4, 8, 16, 8),
                         child: TextButton.icon(
                           onPressed: showHistory,
                           icon: const Icon(LucideIcons.arrowLeft, size: 18),
+                          style: TextButton.styleFrom(
+                            foregroundColor: AppColors.muted,
+                          ),
                           label: const Text('Back to requests'),
                         ),
                       ),
                       Expanded(child: widget.request),
                     ],
                   )
-                : Padding(
-                    padding: const EdgeInsets.only(top: 16, bottom: 88),
-                    child: widget.history,
-                  ),
+                : widget.history,
             floatingActionButton: _adding
                 ? null
                 : FloatingActionButton(
                     heroTag: null,
                     tooltip: widget.addLabel,
-                    backgroundColor: AppColors.accent,
-                    foregroundColor: Colors.white,
                     onPressed: widget.loading ? null : _addRequest,
                     child: const Icon(LucideIcons.plus),
                   ),

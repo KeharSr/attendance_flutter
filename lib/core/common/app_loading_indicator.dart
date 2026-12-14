@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AppLoadingIndicator extends StatelessWidget {
   const AppLoadingIndicator({
@@ -34,39 +34,6 @@ class AppLoadingIndicator extends StatelessWidget {
           backgroundColor: trackColor,
           strokeCap: StrokeCap.round,
         ),
-      ),
-    );
-  }
-}
-
-class AppLoadingView extends StatelessWidget {
-  const AppLoadingView({
-    super.key,
-    this.message = 'Please wait...',
-    this.indicatorSize = 34,
-  });
-
-  final String message;
-  final double indicatorSize;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          AppLoadingIndicator(size: indicatorSize),
-          const SizedBox(height: 14),
-          Text(
-            message,
-            style: textTheme.bodyMedium?.copyWith(
-              color: const Color(0xFF667085),
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
       ),
     );
   }

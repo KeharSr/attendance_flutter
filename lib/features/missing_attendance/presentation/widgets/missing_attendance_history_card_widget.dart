@@ -1,6 +1,4 @@
-import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:attendance_flutter/core/common/app_theme.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:attendance_flutter/core/common/compact_request_card.dart';
 import 'package:attendance_flutter/core/common/styled_request_ui.dart';
 import 'package:attendance_flutter/core/common/request_detail_ui.dart';
@@ -20,15 +18,10 @@ class MissingAttendanceHistoryCardWidget extends StatelessWidget {
   final bool actionsEnabled;
   @override
   Widget build(BuildContext context) {
-    final corrections = [
-      request.requestedCheckIn,
-      request.requestCheckOut,
-    ].where((time) => time.trim().isNotEmpty).length;
     return CompactRequestCard(
       title: styledRequestDate(request.missingDate),
       reason: request.reason,
       status: request.status,
-      icon: LucideIcons.clipboardClock,
       onView: onView,
       onEdit: onEdit,
       onDelete: onDelete,
@@ -36,18 +29,13 @@ class MissingAttendanceHistoryCardWidget extends StatelessWidget {
       details: [
         CompactRequestInfo(
           requestDisplayTime(request.requestedCheckIn),
-          icon: LucideIcons.logIn,
+          label: 'In',
           semanticLabel: 'Requested check-in',
         ),
         CompactRequestInfo(
           requestDisplayTime(request.requestCheckOut),
-          icon: LucideIcons.logOut,
+          label: 'Out',
           semanticLabel: 'Requested check-out',
-        ),
-        CompactRequestInfo(
-          '$corrections ${corrections == 1 ? 'update' : 'updates'}',
-          emphasis: true,
-          color: AppColors.ink,
         ),
       ],
     );

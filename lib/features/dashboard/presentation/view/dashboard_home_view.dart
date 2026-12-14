@@ -1,4 +1,5 @@
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:intl/intl.dart';
+import 'package:attendance_flutter/core/common/app_card.dart';
 import 'package:attendance_flutter/core/common/app_theme.dart';
 
 import 'package:attendance_flutter/features/dashboard/presentation/view_model/widgets/attendance_clock.dart';
@@ -6,14 +7,8 @@ import 'package:attendance_flutter/core/common/app_snackbar.dart';
 import 'package:attendance_flutter/core/common/date_time_utils.dart';
 import 'package:attendance_flutter/core/dependency_injection/dependency_injection.dart';
 import 'package:attendance_flutter/features/dashboard/presentation/view_model/state/attendance_state.dart';
-import 'package:flutter/material.dart';
-import 'package:attendance_flutter/features/dashboard/presentation/view_model/view_model/dashboard_navigation.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import 'profile_view.dart';
-
-const _ink = Color(0xFF182230);
-const _muted = Color(0xFF667085);
 
 class DashboardHomeView extends ConsumerStatefulWidget {
   const DashboardHomeView({super.key});
@@ -110,94 +105,38 @@ class _DashboardHomeViewState extends ConsumerState<DashboardHomeView> {
           onRefresh: _refresh,
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
+            padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Container(
-                  padding: const EdgeInsets.all(22),
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        AppColors.blue,
-                        AppColors.blueDeep,
-                        AppColors.accent,
-                      ],
-                    ),
-                    borderRadius: BorderRadius.circular(24),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Color(0x2420A7DB),
-                        blurRadius: 20,
-                        offset: Offset(0, 8),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          const Icon(
-                            LucideIcons.sun,
-                            color: Colors.white,
-                            size: 18,
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              DateTimeUtils.formatDate(now),
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 12,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        name == null || name.isEmpty
-                            ? '$greeting.'
-                            : '$greeting, ${name.split(' ').first}.',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 24,
-                          height: 1.3,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: -.7,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      const Text(
-                        'Your workday, all in one place.',
-                        style: TextStyle(color: Colors.white, fontSize: 13),
-                      ),
-                    ],
-                  ),
+                Text(
+                  name == null || name.isEmpty
+                      ? '$greeting.'
+                      : '$greeting, ${name.split(' ').first}.',
+                  style: AppText.title,
                 ),
-                const SizedBox(height: 22),
+                const SizedBox(height: 2),
+                Text(
+                  DateFormat('EEEE, d MMMM').format(now),
+                  style: AppText.caption,
+                ),
+                const SizedBox(height: 20),
                 if (attendance.todayErrorMessage != null) ...[
-                  _Surface(
+                  AppCard(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Text(
                           "Unable to refresh today's attendance",
-                          style: TextStyle(
-                            color: _ink,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style: AppText.heading,
                         ),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: 4),
                         Text(
                           attendance.todayErrorMessage!,
-                          style: const TextStyle(color: _muted, fontSize: 13),
+                          style: AppText.caption,
                         ),
-                        TextButton(
+                        const SizedBox(height: 12),
+                        OutlinedButton(
                           onPressed: attendance.isFetchingToday
                               ? null
                               : _refresh,
@@ -206,13 +145,8 @@ class _DashboardHomeViewState extends ConsumerState<DashboardHomeView> {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
                 ],
-                const _SectionTitle(
-                  "Today's attendance",
-                  subtitle: 'Track your time at work',
-                ),
-                const SizedBox(height: 12),
                 AttendanceClock(
                   now: now,
                   working: working,
@@ -239,75 +173,6 @@ class _DashboardHomeViewState extends ConsumerState<DashboardHomeView> {
                           }
                         },
                 ),
-                const SizedBox(height: 24),
-                const _SectionTitle(
-                  'Quick access',
-                  subtitle: 'Everything you need for your workday',
-                ),
-                const SizedBox(height: 14),
-                LayoutBuilder(
-                  builder: (context, constraints) {
-                    final columns = constraints.maxWidth >= 560 ? 3 : 2;
-                    final width =
-                        (constraints.maxWidth - (columns - 1) * 12) / columns;
-                    return Wrap(
-                      spacing: 12,
-                      runSpacing: 12,
-                      children:
-                          [
-                                _Shortcut(
-                                  icon: LucideIcons.calendarCheck,
-                                  title: 'Leave request',
-                                  subtitle: 'Plan your time off',
-                                  color: AppColors.accent,
-                                  onTap: () => ref
-                                      .read(
-                                        dashboardNavigationProvider.notifier,
-                                      )
-                                      .select(DashboardTab.leave),
-                                ),
-                                _Shortcut(
-                                  icon: LucideIcons.clockPlus,
-                                  title: 'Overtime request',
-                                  subtitle: 'Submit extra working hours',
-                                  color: const Color(0xFF94601B),
-                                  onTap: () => ref
-                                      .read(
-                                        dashboardNavigationProvider.notifier,
-                                      )
-                                      .select(DashboardTab.overtime),
-                                ),
-                                _Shortcut(
-                                  icon: LucideIcons.clipboardCheck,
-                                  title: 'Attendance correction',
-                                  subtitle: 'Report a missing entry',
-                                  color: const Color(0xFF6C59AA),
-                                  onTap: () => ref
-                                      .read(
-                                        dashboardNavigationProvider.notifier,
-                                      )
-                                      .select(DashboardTab.missing),
-                                ),
-                                _Shortcut(
-                                  icon: LucideIcons.user,
-                                  title: 'My profile',
-                                  subtitle: 'Your employee details',
-                                  color: AppColors.accent,
-                                  onTap: () => Navigator.of(context).push(
-                                    MaterialPageRoute<void>(
-                                      builder: (_) => const ProfilePage(),
-                                    ),
-                                  ),
-                                ),
-                              ]
-                              .map(
-                                (tile) => SizedBox(width: width, child: tile),
-                              )
-                              .toList(),
-                    );
-                  },
-                ),
-                const SizedBox(height: 24),
               ],
             ),
           ),
@@ -315,114 +180,4 @@ class _DashboardHomeViewState extends ConsumerState<DashboardHomeView> {
       ),
     );
   }
-}
-
-class _Surface extends StatelessWidget {
-  const _Surface({required this.child});
-  final Widget child;
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(20),
-    decoration: BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(22),
-      border: Border.all(color: AppColors.border),
-      boxShadow: const [
-        BoxShadow(
-          color: Color(0x061C96C5),
-          blurRadius: 16,
-          offset: Offset(0, 6),
-        ),
-      ],
-    ),
-    child: child,
-  );
-}
-
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.title, {required this.subtitle});
-  final String title;
-  final String subtitle;
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(
-        title,
-        style: const TextStyle(
-          color: _ink,
-          fontSize: 16,
-          fontWeight: FontWeight.w600,
-          letterSpacing: -.3,
-        ),
-      ),
-      const SizedBox(height: 4),
-      Text(subtitle, style: const TextStyle(color: _muted, fontSize: 13)),
-    ],
-  );
-}
-
-class _Shortcut extends StatelessWidget {
-  const _Shortcut({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-    required this.color,
-  });
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) => Material(
-    color: Colors.white,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(20),
-      side: const BorderSide(color: AppColors.border),
-    ),
-    clipBehavior: Clip.antiAlias,
-    child: InkWell(
-      onTap: onTap,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 160),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: .09),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(icon, color: color, size: 25),
-              ),
-              const SizedBox(height: 14),
-              Text(
-                title,
-                style: const TextStyle(
-                  color: _ink,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 5),
-              Text(
-                subtitle,
-                style: const TextStyle(
-                  color: _muted,
-                  fontSize: 11,
-                  height: 1.5,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    ),
-  );
 }

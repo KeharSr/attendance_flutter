@@ -1,5 +1,5 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 const authNavy = Color(0xFF102A43);
 const authBlue = Color(0xFF1769E0);

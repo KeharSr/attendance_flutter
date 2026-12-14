@@ -13,7 +13,7 @@ import 'package:attendance_flutter/features/auth/presentation/view/login_view.da
 import 'package:attendance_flutter/features/dashboard/presentation/view/dashboard_view.dart';
 import 'package:attendance_flutter/features/dashboard/presentation/view_model/view_model/dashboard_navigation.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -215,8 +215,58 @@ Future<void> _until(bool Function() condition) async {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('saved credentials never bypass sign-in on cold start', () async {
+  test('a restart resumes the saved session when biometrics are off', () async {
+    final h = await _Harness.create(enabled: false);
+    await h.container.read(authViewModelProvider.notifier).restoreSession();
+    expect(h.container.read(authSessionProvider), isTrue);
+    expect(h.container.read(authViewModelProvider).user?.id, '7');
+    expect(h.device.prompts, 0);
+  });
+
+  test('a restart requires sign-in without a saved user or token', () async {
+    final noToken = await _Harness.create(enabled: false);
+    await noToken.store.clearTokens();
+    await noToken.container
+        .read(authViewModelProvider.notifier)
+        .restoreSession();
+    expect(noToken.container.read(authSessionProvider), isFalse);
+    final noUser = await _Harness.create(enabled: false);
+    await noUser.preferences.clear();
+    await noUser.container
+        .read(authViewModelProvider.notifier)
+        .restoreSession();
+    expect(noUser.container.read(authSessionProvider), isFalse);
+  });
+
+  test(
+    'a session that expires while being restored stays signed out',
+    () async {
+      final h = await _Harness.create(enabled: false);
+      final model = h.container.read(authViewModelProvider.notifier);
+      final restore = model.restoreSession();
+      await model.expireSession();
+      await restore;
+      expect(h.container.read(authSessionProvider), isFalse);
+    },
+  );
+
+  testWidgets('reopening the app without biometrics goes straight to Home', (
+    tester,
+  ) async {
+    final h = await _Harness.create(enabled: false);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(container: h.container, child: const App()),
+    );
+    await tester.pump(const Duration(milliseconds: 2400));
+    await tester.pumpAndSettle();
+    expect(find.byType(DashboardView), findsOneWidget);
+    expect(find.byType(LoginView), findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  test('enabled biometrics still require an unlock on cold start', () async {
     final h = await _Harness.create();
+    await h.container.read(authViewModelProvider.notifier).restoreSession();
     expect(h.container.read(authSessionProvider), isFalse);
     await h.container
         .read(authViewModelProvider.notifier)

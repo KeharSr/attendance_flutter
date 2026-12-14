@@ -7,7 +7,7 @@ import 'package:attendance_flutter/features/dashboard/domain/entity/attendance_e
 import 'package:attendance_flutter/features/dashboard/domain/usecase/attendance_history_usecase.dart';
 import 'package:attendance_flutter/features/dashboard/presentation/view/attendance_history_view.dart';
 import 'package:dartz/dartz.dart' hide State;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';

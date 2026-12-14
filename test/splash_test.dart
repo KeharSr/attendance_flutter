@@ -1,6 +1,6 @@
 import 'package:attendance_flutter/features/splash/presentation/view/splash_view.dart';
 import 'package:attendance_flutter/features/splash/presentation/view_model/splash_view_model.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -4,7 +4,7 @@ import 'package:attendance_flutter/core/service/notifications/firebase_messaging
 import 'package:attendance_flutter/firebase_options.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:attendance_flutter/core/dependency_injection/dependency_injection.dart';
 import 'package:shared_preferences/shared_preferences.dart';

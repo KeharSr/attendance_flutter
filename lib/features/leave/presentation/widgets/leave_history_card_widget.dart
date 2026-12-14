@@ -1,6 +1,4 @@
-import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:attendance_flutter/core/common/app_theme.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:attendance_flutter/core/common/compact_request_card.dart';
 import 'package:attendance_flutter/core/common/styled_request_ui.dart';
 import 'package:attendance_flutter/features/leave/domain/entity/leave_entity.dart';
@@ -20,24 +18,15 @@ class LeaveHistoryCardWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CompactRequestCard(
-      title: styledRequestDate(request.startDate.toIso8601String()),
+      title: leaveDatesLabel(request.startDate, request.endDate),
       reason: request.reason,
       status: request.status,
-      icon: LucideIcons.calendarCheck,
       onView: onView,
       onEdit: onEdit,
       onDelete: onDelete,
       actionsEnabled: actionsEnabled,
       details: [
-        CompactRequestInfo(
-          'To ${styledRequestDate(request.endDate.toIso8601String())}',
-          icon: LucideIcons.calendar,
-        ),
-        CompactRequestInfo(
-          leaveDaysLabel(request.startDate, request.endDate),
-          emphasis: true,
-          color: AppColors.ink,
-        ),
+        CompactRequestInfo(leaveDaysLabel(request.startDate, request.endDate)),
       ],
     );
   }

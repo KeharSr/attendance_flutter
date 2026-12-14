@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:attendance_flutter/core/common/app_date_field.dart';
 import 'package:attendance_flutter/core/common/app_date_picker.dart';
 import 'package:attendance_flutter/core/common/request_form_ui.dart';
@@ -29,10 +29,7 @@ class LeaveRequestForm extends StatelessWidget {
     final tomorrow = DateUtils.dateOnly(DateTime.now())
         .add(const Duration(days: 1));
     return CleanRequestForm(
-      title: editing ? 'Edit leave request' : 'Request leave',
-      description: editing
-          ? 'Update your leave dates and reason.'
-          : 'Choose your dates and tell us about your time off.',
+      title: editing ? null : 'Request leave',
       formKey: formKey,
       loading: loading,
       editing: editing,

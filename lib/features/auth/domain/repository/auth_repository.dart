@@ -11,8 +11,15 @@ abstract class IAuthRepository {
     required String password,
   });
   Future<Either<Failure, String>> logoutUser();
+
+  /// The saved user, or null when they must sign in or unlock first.
+  Future<Either<Failure, AuthEntity?>> getResumableUser();
   Future<Either<Failure, Unit>> clearExpiredSession();
   Future<Either<Failure, BiometricStatus>> getBiometricStatus();
   Future<Either<Failure, bool>> enableBiometricLogin();
   Future<Either<Failure, BiometricLoginResult>> loginWithBiometrics();
+  Future<Either<Failure, bool>> resetPassword({
+    required String currentPassword,
+    required String password,
+  });
 }

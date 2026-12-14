@@ -1,8 +1,9 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:attendance_flutter/core/common/app_card.dart';
 import 'package:attendance_flutter/core/common/app_theme.dart';
 import 'package:attendance_flutter/core/common/app_top_bar.dart';
 import 'package:attendance_flutter/core/common/empty_widget.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:attendance_flutter/features/notifications/domain/entity/app_notification.dart';
@@ -34,7 +35,6 @@ class _NotificationViewState extends ConsumerState<NotificationView> {
       appBar: const AppTopBar(
         automaticallyImplyLeading: true,
         title: 'Notifications',
-        subtitle: 'Your latest workplace updates',
       ),
       body: SafeArea(
         top: false,
@@ -53,7 +53,7 @@ class _NotificationViewState extends ConsumerState<NotificationView> {
                   const Icon(
                     LucideIcons.circleAlert,
                     color: AppColors.danger,
-                    size: 36,
+                    size: 32,
                   ),
                   'Unable to load notifications',
                   action: TextButton(
@@ -68,6 +68,7 @@ class _NotificationViewState extends ConsumerState<NotificationView> {
                           SliverFillRemaining(
                             hasScrollBody: false,
                             child: EmptyWidget(
+                              icon: LucideIcons.bell,
                               message: 'No notifications yet',
                               description: 'Your received workplace updates will appear here.',
                             ),
@@ -76,9 +77,9 @@ class _NotificationViewState extends ConsumerState<NotificationView> {
                       )
                     : ListView.separated(
                         physics: const AlwaysScrollableScrollPhysics(),
-                        padding: const EdgeInsets.fromLTRB(20, 22, 20, 28),
+                        padding: const EdgeInsets.all(16),
                         itemCount: messages.length,
-                        separatorBuilder: (_, _) => const SizedBox(height: 28),
+                        separatorBuilder: (_, _) => const SizedBox(height: 10),
                         itemBuilder: (_, index) => _NotificationRow(
                           messages[index],
                           onTap: messages[index].destination == null
@@ -109,21 +110,10 @@ class _NotificationViewState extends ConsumerState<NotificationView> {
     children: [
       Center(child: icon),
       const SizedBox(height: 20),
-      Text(
-        title,
-        textAlign: TextAlign.center,
-        style: const TextStyle(
-          color: AppColors.ink,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
+      Text(title, textAlign: TextAlign.center, style: AppText.heading),
       if (description != null) ...[
         const SizedBox(height: 8),
-        Text(
-          description,
-          textAlign: TextAlign.center,
-          style: const TextStyle(color: AppColors.muted, fontSize: 13),
-        ),
+        Text(description, textAlign: TextAlign.center, style: AppText.caption),
       ],
       if (action != null) Center(child: action),
     ],
@@ -173,79 +163,49 @@ class _NotificationRow extends StatelessWidget {
   };
 
   @override
-  Widget build(BuildContext context) => InkWell(
-    onTap: onTap,
-    borderRadius: BorderRadius.circular(14),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          width: 42,
-          height: 42,
-          margin: const EdgeInsets.only(top: 2),
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: .09),
-            borderRadius: BorderRadius.circular(14),
-          ),
-          child: Icon(icon, color: color, size: 24),
-        ),
-        const SizedBox(width: 14),
-        Expanded(
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final stackTime =
-                  constraints.maxWidth < 280 ||
-                  MediaQuery.textScalerOf(context).scale(13) > 18;
-              final title = Text(
-                item.title?.trim().isNotEmpty == true
-                    ? item.title!
-                    : 'Notification',
-                style: const TextStyle(
-                  color: AppColors.ink,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  height: 1.5,
-                ),
-              );
-              final time = Text(
-                _relativeTime(item.sentAt),
-                style: const TextStyle(
-                  color: AppColors.muted,
-                  fontSize: 10,
-                  height: 1.8,
-                ),
-              );
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (stackTime) ...[
-                    title,
-                    const SizedBox(height: 2),
-                    time,
-                  ] else
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(child: title),
-                        const SizedBox(width: 10),
-                        time,
-                      ],
-                    ),
-                  const SizedBox(height: 5),
-                  Text(
-                    item.body ?? '',
-                    style: const TextStyle(
-                      color: AppColors.muted,
-                      fontSize: 12,
-                      height: 1.65,
-                    ),
+  Widget build(BuildContext context) {
+    final stackTime = MediaQuery.textScalerOf(context).scale(13) > 18;
+    final title = Text(
+      item.title?.trim().isNotEmpty == true ? item.title! : 'Notification',
+      style: AppText.label.copyWith(fontWeight: FontWeight.w600),
+    );
+    final time = Text(
+      _relativeTime(item.sentAt),
+      style: AppText.caption.copyWith(fontSize: 12),
+    );
+    return AppCard(
+      onTap: onTap,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, color: color, size: 20),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (stackTime) ...[
+                  title,
+                  time,
+                ] else
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
+                      Expanded(child: title),
+                      const SizedBox(width: 12),
+                      time,
+                    ],
                   ),
+                if (item.body?.trim().isNotEmpty == true) ...[
+                  const SizedBox(height: 4),
+                  Text(item.body!, style: AppText.caption),
                 ],
-              );
-            },
+              ],
+            ),
           ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }

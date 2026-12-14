@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:attendance_flutter/features/auth/domain/usecase/reset_password_usecase.dart';
 import 'package:attendance_flutter/features/notifications/presentation/providers/notification_providers.dart';
 import 'package:attendance_flutter/features/dashboard/presentation/view_model/view_model/dashboard_navigation.dart';
 import 'package:attendance_flutter/core/dependency_injection/dependency_injection.dart';
@@ -92,6 +93,23 @@ class AuthViewModel extends Notifier<AuthState> {
         unawaited(loadBiometricStatus());
       },
     );
+  }
+
+  /// Keeps the employee signed in after a restart. A session the server no
+  /// longer accepts still returns to sign-in through [expireSession].
+  Future<void> restoreSession() async {
+    final operation = ++_biometricOperation;
+    final result = await ref.read(getResumableUserUsecaseProvider).call();
+    // A sign-in or expiry that happened meanwhile takes precedence.
+    if (!ref.mounted ||
+        operation != _biometricOperation ||
+        ref.read(authSessionProvider)) {
+      return;
+    }
+    final user = result.fold((_) => null, (user) => user);
+    if (user == null) return;
+    state = state.copyWith(user: user);
+    ref.read(authSessionProvider.notifier).markLoggedIn();
   }
 
   Future<void> logoutUser() => _logout();
@@ -232,6 +250,39 @@ class AuthViewModel extends Notifier<AuthState> {
           successMessage: 'Login successful',
         );
         ref.read(authSessionProvider.notifier).markLoggedIn();
+      },
+    );
+  }
+
+  Future<void> resetUserPassword({
+    required String currentPassword,
+    required String password,
+  }) async {
+    state = state.copyWith(
+      isLoading: true,
+      successMessage: null,
+      errorMessage: null,
+    );
+
+    final resetPasswordUsecase = ref.read(resetPasswordUserUseCaseProvider);
+    final result = await resetPasswordUsecase.call(
+      ResetPasswordParams(currentPassword: currentPassword, password: password),
+    );
+    result.fold(
+      (failure) {
+        state = state.copyWith(
+          isLoading: false,
+          successMessage: null,
+          errorMessage: failure.message,
+          user: null,
+        );
+      },
+      (user) {
+        state = state.copyWith(
+          isLoading: false,
+          errorMessage: null,
+          successMessage: 'Password Reset Successfully',
+        );
       },
     );
   }

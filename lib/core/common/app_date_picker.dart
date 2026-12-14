@@ -1,7 +1,5 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:flutter/material.dart';
-
-import 'app_theme.dart';
+import 'package:material_ui/material_ui.dart';
 
 Future<DateTime?> showAppDatePicker(
   BuildContext context, {
@@ -35,28 +33,5 @@ Future<DateTime?> showAppDatePicker(
     cancelText: 'Cancel',
     confirmText: 'Select',
     fieldHintText: 'MM/DD/YYYY',
-    builder: (context, child) => Theme(
-      data: Theme.of(context).copyWith(
-        colorScheme: const ColorScheme.light(
-          primary: AppColors.accent,
-          onPrimary: Colors.white,
-          surface: Colors.white,
-          onSurface: AppColors.ink,
-        ),
-        datePickerTheme: DatePickerThemeData(
-          backgroundColor: Colors.white,
-          surfaceTintColor: Colors.transparent,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
-          ),
-          headerBackgroundColor: AppColors.skyPale,
-          headerForegroundColor: AppColors.ink,
-          todayBackgroundColor: const WidgetStatePropertyAll(AppColors.skyPale),
-          todayForegroundColor: const WidgetStatePropertyAll(AppColors.accent),
-          dayOverlayColor: const WidgetStatePropertyAll(AppColors.skyPale),
-        ),
-      ),
-      child: child!,
-    ),
   );
 }

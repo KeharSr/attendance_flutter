@@ -4,6 +4,7 @@ import 'package:attendance_flutter/features/auth/data/data_source/biometric_loca
 import 'package:attendance_flutter/features/auth/data/data_source/auth_session_local_data_source.dart';
 import 'package:attendance_flutter/features/auth/domain/usecase/biometric_usecases.dart';
 import 'package:attendance_flutter/features/auth/domain/usecase/logout_user_usecase.dart';
+import 'package:attendance_flutter/features/auth/domain/usecase/reset_password_usecase.dart';
 import 'package:attendance_flutter/features/missing_attendance/domain/usecase/delete_missing_attendance_usecase.dart';
 import 'package:attendance_flutter/features/missing_attendance/domain/usecase/edit_missing_attendance_usecase.dart';
 import 'package:attendance_flutter/features/leave/domain/usecase/delete_leave_usecase.dart';
@@ -76,7 +77,7 @@ final appSharedPrefsProvider = Provider<AppSharedPrefs>((ref) {
 
 class AuthSessionNotifier extends Notifier<bool> {
   @override
-  // Saved credentials are not an unlocked session. Require sign-in on cold start.
+  // Starts locked; AuthViewModel.restoreSession unlocks it during the splash.
   bool build() => false;
 
   void markLoggedIn() {
@@ -125,6 +126,16 @@ final loginUserUseCaseProvider = Provider<LoginUserUsecase>((ref) {
     iAuthRepository: ref.read(authRepositoryImplProvider),
   );
 });
+
+final resetPasswordUserUseCaseProvider = Provider<ResetPasswordUsecase>((ref) {
+  return ResetPasswordUsecase(
+    authRepository: ref.read(authRepositoryImplProvider),
+  );
+});
+
+final getResumableUserUsecaseProvider = Provider(
+  (ref) => GetResumableUserUsecase(ref.read(authRepositoryImplProvider)),
+);
 
 final logoutUserUsecaseProvider = Provider(
   (ref) =>

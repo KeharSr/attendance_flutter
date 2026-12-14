@@ -5,7 +5,7 @@ import '../widgets/missing_attendance_request_form.dart';
 import 'package:attendance_flutter/core/common/date_time_utils.dart';
 import 'package:attendance_flutter/core/dependency_injection/dependency_injection.dart';
 import 'package:attendance_flutter/features/missing_attendance/domain/entity/missing_attendance_entity.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class EditMissingAttendanceView extends ConsumerStatefulWidget {
@@ -62,7 +62,7 @@ class _EditMissingAttendanceViewState
       canPop: !state.isLoading,
       child: Scaffold(
         appBar: const AppTopBar(
-          title: 'Missing attendance',
+          title: 'Edit attendance report',
           automaticallyImplyLeading: true,
         ),
         body: SafeArea(

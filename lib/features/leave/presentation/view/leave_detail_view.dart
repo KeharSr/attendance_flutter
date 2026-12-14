@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:attendance_flutter/core/common/clean_request_detail.dart';
 import 'package:attendance_flutter/core/common/styled_request_ui.dart';
 
@@ -28,10 +28,10 @@ class LeaveDetailView extends StatelessWidget {
       dateLabel: 'Leave dates',
       dateValue: report == null
           ? ''
-          : '${styledRequestDate(report.startDate.toIso8601String())} \u2013 ${styledRequestDate(report.endDate.toIso8601String())}',
+          : leaveDatesLabel(report.startDate, report.endDate),
       status: report?.status ?? '',
       reason: report?.reason ?? '',
-      rejectionReason: report?.rejectionReason,
+      adminNote: _rejectionNote(report),
       fields: report == null
           ? []
           : [
@@ -51,4 +51,13 @@ class LeaveDetailView extends StatelessWidget {
             ],
     );
   }
+}
+
+RequestDetailNote? _rejectionNote(LeaveEntity? report) {
+  if (report?.status.trim().toLowerCase() != 'rejected') return null;
+  final reason = report?.rejectionReason?.trim() ?? '';
+  return RequestDetailNote(
+    label: 'Rejection reason',
+    value: reason.isEmpty ? 'No rejection reason provided.' : reason,
+  );
 }

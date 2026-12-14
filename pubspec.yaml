@@ -33,6 +33,8 @@ dependencies:
   local_auth: ^3.0.2
   syncfusion_flutter_calendar: ^35.2.13
 
+  material_ui: any
+  image_picker: ^1.2.4
 dev_dependencies:
   flutter_test:
     sdk: flutter

@@ -1,6 +1,5 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:attendance_flutter/core/common/app_top_bar.dart';
-import 'package:attendance_flutter/core/common/app_theme.dart';
 import 'package:attendance_flutter/core/common/app_snackbar.dart';
 import 'package:attendance_flutter/features/dashboard/presentation/view/dashboard_home_view.dart';
 import 'package:attendance_flutter/features/leave/presentation/view/leave_view.dart';
@@ -10,7 +9,7 @@ import 'package:attendance_flutter/features/overtime/presentation/view/overtime_
 import 'package:attendance_flutter/features/settings/presentation/view/settings_view.dart';
 import 'package:attendance_flutter/features/dashboard/presentation/view_model/widgets/bottom_navigation_bar.dart';
 import 'package:attendance_flutter/features/dashboard/presentation/view_model/view_model/dashboard_navigation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class DashboardView extends ConsumerStatefulWidget {
@@ -24,7 +23,7 @@ class DashboardView extends ConsumerStatefulWidget {
 
 class _DashboardViewState extends ConsumerState<DashboardView> {
   static const _titles = [
-    'Overview',
+    'Home',
     'Overtime',
     'Leave',
     'Missing attendance',
@@ -54,11 +53,7 @@ class _DashboardViewState extends ConsumerState<DashboardView> {
               context,
               MaterialPageRoute(builder: (ctx) => const NotificationView()),
             ),
-            style: IconButton.styleFrom(
-              backgroundColor: Colors.white,
-              foregroundColor: AppColors.accent,
-            ),
-            icon: const Icon(LucideIcons.bell),
+            icon: const Icon(LucideIcons.bell, size: 22),
           ),
         ],
       ),

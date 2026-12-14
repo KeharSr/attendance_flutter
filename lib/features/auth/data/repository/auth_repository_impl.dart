@@ -81,6 +81,25 @@ class AuthRepositoryImpl implements IAuthRepository {
   }
 
   @override
+  Future<Either<Failure, AuthEntity?>> getResumableUser() async {
+    try {
+      final user = _session.getSavedUser();
+      if (user == null) return const Right(null);
+      final refresh = await _tokenStore.getRefreshToken();
+      if (refresh == null || refresh.isEmpty) return const Right(null);
+      // Employees who enabled biometrics unlock the app on every fresh start.
+      if (await _tokenStore.isBiometricEnabledFor(user.id ?? '')) {
+        return const Right(null);
+      }
+      return Right(user);
+    } catch (_) {
+      return const Left(
+        ServerFailure(message: 'Unable to read the saved session.'),
+      );
+    }
+  }
+
+  @override
   Future<Either<Failure, BiometricStatus>> getBiometricStatus() async {
     try {
       final userId = _session.getSavedUser()?.id;
@@ -210,6 +229,27 @@ class AuthRepositoryImpl implements IAuthRepository {
       return const Left(
         ServerFailure(message: 'Unable to clear the saved profile.'),
       );
+    }
+  }
+
+  @override
+  Future<Either<Failure, bool>> resetPassword({
+    required String currentPassword,
+    required String password,
+  }) async {
+    try {
+      final response = await _authDataSource.resetPassword(
+        currentPassword: currentPassword,
+        password: password,
+      );
+
+      if (response) {
+        return const Right(true);
+      }
+
+      return Left(ServerFailure(message: 'Failed to reset password'));
+    } catch (e) {
+      return Left(ServerFailure(message: e.toString()));
     }
   }
 }

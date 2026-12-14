@@ -6,7 +6,7 @@ import 'package:attendance_flutter/features/notifications/domain/entity/app_noti
 import 'package:attendance_flutter/features/notifications/presentation/providers/notification_providers.dart';
 import 'package:attendance_flutter/features/splash/presentation/view_model/splash_view_model.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class AppNotificationListener extends ConsumerStatefulWidget {

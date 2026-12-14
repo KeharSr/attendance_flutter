@@ -2,7 +2,7 @@ import 'package:attendance_flutter/app/app.dart';
 import 'package:attendance_flutter/core/dependency_injection/dependency_injection.dart';
 import 'package:attendance_flutter/features/auth/presentation/view/login_view.dart';
 import 'package:attendance_flutter/features/splash/presentation/view/splash_view.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

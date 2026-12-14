@@ -5,7 +5,7 @@ import 'package:attendance_flutter/features/overtime/domain/entity/overtime_enti
 import 'package:attendance_flutter/features/overtime/presentation/view/overtime_detail_view.dart';
 import 'package:attendance_flutter/features/missing_attendance/domain/entity/missing_attendance_entity.dart';
 import 'package:attendance_flutter/features/missing_attendance/presentation/view/missing_attendance_detail_view.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

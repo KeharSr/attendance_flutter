@@ -90,4 +90,20 @@ class AuthDataSource implements IAuthDataSource {
 
   @override
   Future<bool> restoreSavedSession() => _apiClient.restoreSavedSession();
+
+  @override
+  @override
+  Future<bool> resetPassword({
+    required String currentPassword,
+    required String password,
+  }) async {
+    final response = await _apiClient.patch(
+      ApiEndpoints.resetPassword,
+      data: {"currentPassword": currentPassword, "password": password},
+    );
+
+    final data = response.data;
+
+    return data['success'] == true;
+  }
 }
