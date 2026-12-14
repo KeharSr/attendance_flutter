@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:attendance_flutter/features/auth/domain/usecase/reset_password_usecase.dart';
+import 'package:attendance_flutter/features/auth/domain/usecase/upload_profile_usecases.dart';
 import 'package:attendance_flutter/features/notifications/presentation/providers/notification_providers.dart';
 import 'package:attendance_flutter/features/dashboard/presentation/view_model/view_model/dashboard_navigation.dart';
 import 'package:attendance_flutter/core/dependency_injection/dependency_injection.dart';
@@ -7,12 +9,18 @@ import 'package:attendance_flutter/features/auth/domain/entity/auth_entity.dart'
 import 'package:attendance_flutter/features/auth/domain/usecase/create_user_usecase.dart';
 import 'package:attendance_flutter/features/auth/domain/usecase/login_user_usecase.dart';
 import 'package:attendance_flutter/features/auth/presentation/view_model/state/auth_state.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 
 class AuthViewModel extends Notifier<AuthState> {
   AuthViewModel();
   int _biometricOperation = 0;
   int _statusRequest = 0;
+  int _photoRequest = 0;
+  int _citizenshipSession = 0;
+  bool _isCitizenshipOpen = false;
+  bool _isPickingCitizenship = false;
 
   @override
   AuthState build() {
@@ -92,6 +100,23 @@ class AuthViewModel extends Notifier<AuthState> {
         unawaited(loadBiometricStatus());
       },
     );
+  }
+
+  /// Keeps the employee signed in after a restart. A session the server no
+  /// longer accepts still returns to sign-in through [expireSession].
+  Future<void> restoreSession() async {
+    final operation = ++_biometricOperation;
+    final result = await ref.read(getResumableUserUsecaseProvider).call();
+    // A sign-in or expiry that happened meanwhile takes precedence.
+    if (!ref.mounted ||
+        operation != _biometricOperation ||
+        ref.read(authSessionProvider)) {
+      return;
+    }
+    final user = result.fold((_) => null, (user) => user);
+    if (user == null) return;
+    state = state.copyWith(user: user);
+    ref.read(authSessionProvider.notifier).markLoggedIn();
   }
 
   Future<void> logoutUser() => _logout();
@@ -236,7 +261,219 @@ class AuthViewModel extends Notifier<AuthState> {
     );
   }
 
+  /// Returns null on success, or the error to show in the password form.
+  Future<String?> resetUserPassword({
+    required String currentPassword,
+    required String password,
+  }) async {
+    state = state.copyWith(
+      isLoading: true,
+      successMessage: null,
+      errorMessage: null,
+    );
+
+    final resetPasswordUsecase = ref.read(resetPasswordUserUseCaseProvider);
+    final result = await resetPasswordUsecase.call(
+      ResetPasswordParams(currentPassword: currentPassword, password: password),
+    );
+    if (ref.mounted) state = state.copyWith(isLoading: false);
+    return result.fold((failure) => failure.message, (_) => null);
+  }
+
+  Future<void> loadProfilePicture() async {
+    final request = ++_photoRequest;
+    final result = await ref.read(getProfilePictureUsecaseProvider).call();
+    if (!ref.mounted || request != _photoRequest) return;
+    result.fold(
+      (_) {},
+      (url) => state = state.copyWith(profilePhotoUrl: url),
+    );
+  }
+
+  Future<void> pickProfilePicture(ImageSource source) async {
+    if (state.isUploadingPhoto || state.isLoggingOut) return;
+    state = state.copyWith(successMessage: null, errorMessage: null);
+    final XFile? file;
+    try {
+      file = await ref
+          .read(imagePickerProvider)
+          .pickImage(
+            source: source,
+            maxWidth: 800,
+            maxHeight: 800,
+            imageQuality: 80,
+          );
+    } catch (_) {
+      if (!ref.mounted) return;
+      state = state.copyWith(
+        errorMessage: 'Could not access the photo. Check permissions.',
+      );
+      return;
+    }
+    if (file == null || !ref.mounted || !ref.read(authSessionProvider)) return;
+    await uploadProfilePicture(file.path);
+  }
+
+  Future<void> uploadProfilePicture(String filePath) async {
+    if (state.isUploadingPhoto || state.isLoggingOut) return;
+    state = state.copyWith(
+      isUploadingPhoto: true,
+      successMessage: null,
+      errorMessage: null,
+    );
+
+    final result = await ref
+        .read(uploadProfilePictureUsecaseProvider)
+        .call(UploadProfilePictureParams(profileUrl: filePath));
+    if (!ref.mounted || !state.isUploadingPhoto) return;
+    result.fold(
+      (failure) {
+        state = state.copyWith(
+          isUploadingPhoto: false,
+          errorMessage: failure.message,
+        );
+      },
+      (_) {
+        state = state.copyWith(
+          isUploadingPhoto: false,
+          profilePhotoPath: filePath,
+          successMessage: 'Profile photo updated.',
+        );
+      },
+    );
+  }
+
+  Future<void> openCitizenship() {
+    _isCitizenshipOpen = true;
+    return loadCitizenship();
+  }
+
+  /// Forgets the private link and deletes the chosen photo once the user
+  /// leaves. An upload in progress is allowed to finish first.
+  void closeCitizenship() {
+    if (!ref.mounted) return;
+    _isCitizenshipOpen = false;
+    if (!state.isUploadingCitizenship) _clearCitizenship();
+  }
+
+  void _clearCitizenship() {
+    _citizenshipSession++;
+    _deleteCitizenshipPhoto(state.citizenshipPath);
+    state = state.copyWith(
+      isLoadingCitizenship: false,
+      hasLoadedCitizenship: false,
+      citizenshipUrl: null,
+      citizenshipError: null,
+      citizenshipPath: null,
+    );
+  }
+
+  void _deleteCitizenshipPhoto(String? path) {
+    if (path == null) return;
+    unawaited(ref.read(deleteCitizenshipPhotoUsecaseProvider).call(path));
+  }
+
+  /// Always asks for a new link, because each one expires.
+  Future<void> loadCitizenship() async {
+    if (state.isLoadingCitizenship || state.isUploadingCitizenship) return;
+    final session = _citizenshipSession;
+    state = state.copyWith(isLoadingCitizenship: true, citizenshipError: null);
+    final result = await ref.read(getCitizenshipUsecaseProvider).call();
+    if (!ref.mounted || session != _citizenshipSession) return;
+    state = result.fold(
+      (failure) => state.copyWith(
+        isLoadingCitizenship: false,
+        citizenshipError: failure.message,
+      ),
+      (url) => state.copyWith(
+        isLoadingCitizenship: false,
+        hasLoadedCitizenship: true,
+        citizenshipUrl: url,
+      ),
+    );
+  }
+
+  Future<void> pickCitizenshipPhoto(ImageSource source) async {
+    if (_isPickingCitizenship || state.isUploadingCitizenship) return;
+    _isPickingCitizenship = true;
+    state = state.copyWith(successMessage: null, errorMessage: null);
+    try {
+      final file = await ref
+          .read(imagePickerProvider)
+          .pickImage(
+            source: source,
+            maxWidth: 2400,
+            maxHeight: 2400,
+            imageQuality: 85,
+          );
+      if (file == null || !ref.mounted) return;
+      if (!_isCitizenshipOpen) {
+        _deleteCitizenshipPhoto(file.path);
+        return;
+      }
+      final previous = state.citizenshipPath;
+      state = state.copyWith(citizenshipPath: file.path);
+      if (previous != file.path) _deleteCitizenshipPhoto(previous);
+    } catch (error) {
+      if (!ref.mounted || !_isCitizenshipOpen) return;
+      final name = source == ImageSource.camera ? 'camera' : 'gallery';
+      final denied =
+          error is PlatformException && error.code.contains('access');
+      state = state.copyWith(
+        errorMessage: denied
+            ? 'Allow $name access in your device settings, then try again.'
+            : 'Could not open the $name. Please try again.',
+      );
+    } finally {
+      _isPickingCitizenship = false;
+    }
+  }
+
+  Future<void> uploadCitizenship() async {
+    final path = state.citizenshipPath;
+    if (path == null || state.isUploadingCitizenship || state.isLoggingOut) {
+      return;
+    }
+    // Also drops a load still in progress; the upload returns a newer link.
+    final session = ++_citizenshipSession;
+    state = state.copyWith(
+      isLoadingCitizenship: false,
+      isUploadingCitizenship: true,
+      successMessage: null,
+      errorMessage: null,
+    );
+    final result = await ref
+        .read(uploadCitizenshipUsecaseProvider)
+        .call(UploadCitizenshipParams(filePath: path));
+    if (!ref.mounted || session != _citizenshipSession) return;
+    result.fold(
+      (failure) => state = state.copyWith(
+        isUploadingCitizenship: false,
+        errorMessage: failure.message,
+      ),
+      (url) {
+        _deleteCitizenshipPhoto(path);
+        state = state.copyWith(
+          isUploadingCitizenship: false,
+          hasLoadedCitizenship: true,
+          citizenshipUrl: url,
+          citizenshipError: null,
+          citizenshipPath: null,
+          successMessage: 'Citizenship uploaded.',
+        );
+      },
+    );
+    if (!_isCitizenshipOpen) {
+      _clearCitizenship();
+    } else if (!state.hasLoadedCitizenship && state.citizenshipError == null) {
+      unawaited(loadCitizenship());
+    }
+  }
+
   void _completeLogout(String message) {
+    _photoRequest++;
+    _citizenshipSession++;
+    _deleteCitizenshipPhoto(state.citizenshipPath);
     state = AuthState.initial().copyWith(logoutMessage: message);
     ref.read(authSessionProvider.notifier).markLoggedOut();
     ref.invalidate(attendanceViewModelProvider);

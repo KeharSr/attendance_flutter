@@ -1,63 +1,26 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'app_theme.dart';
 import 'app_loading_indicator.dart';
 
-InputDecoration cleanRequestInput(String hint, {IconData? icon}) {
-  const border = OutlineInputBorder(
-    borderRadius: BorderRadius.all(Radius.circular(8)),
-    borderSide: BorderSide(color: Color(0xFFD0D5DD)),
-  );
-  return InputDecoration(
-    hintText: hint,
-    hintStyle: const TextStyle(color: Color(0xFF98A2B3), fontSize: 13),
-    filled: true,
-    fillColor: Colors.white,
-    isDense: true,
-    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-    suffixIcon: icon == null
-        ? null
-        : Icon(icon, size: 18, color: AppColors.muted),
-    border: border,
-    enabledBorder: border,
-    focusedBorder: border.copyWith(
-      borderSide: const BorderSide(color: AppColors.accent, width: 1.5),
-    ),
-    errorBorder: border.copyWith(
-      borderSide: const BorderSide(color: AppColors.danger),
-    ),
-    focusedErrorBorder: border.copyWith(
-      borderSide: const BorderSide(color: AppColors.danger, width: 1.5),
-    ),
-    errorMaxLines: 3,
-  );
-}
+/// Borders, fill and padding come from the app's input theme.
+InputDecoration cleanRequestInput(String hint, {IconData? icon}) =>
+    InputDecoration(
+      hintText: hint,
+      suffixIcon: icon == null
+          ? null
+          : Icon(icon, size: 18, color: AppColors.muted),
+      errorMaxLines: 3,
+    );
 
 class RequestFieldLabel extends StatelessWidget {
-  const RequestFieldLabel(this.label, {this.requiredField = false, super.key});
+  const RequestFieldLabel(this.label, {super.key});
   final String label;
-  final bool requiredField;
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 8),
-    child: Text.rich(
-      TextSpan(
-        style: const TextStyle(
-          color: AppColors.ink,
-          fontSize: 13,
-          fontWeight: FontWeight.w500,
-        ),
-        children: [
-          TextSpan(text: label),
-          if (requiredField)
-            const TextSpan(
-              text: ' *',
-              style: TextStyle(color: Colors.red),
-            ),
-        ],
-      ),
-    ),
+    padding: const EdgeInsets.only(bottom: 6),
+    child: Text(label, style: AppText.label.copyWith(fontSize: 13)),
   );
 }
 
@@ -101,7 +64,7 @@ class RequestReasonField extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      const RequestFieldLabel('Reason', requiredField: true),
+      const RequestFieldLabel('Reason'),
       TextFormField(
         controller: controller,
         enabled: enabled,
@@ -109,10 +72,12 @@ class RequestReasonField extends StatelessWidget {
         maxLines: 6,
         textCapitalization: TextCapitalization.sentences,
         decoration: cleanRequestInput(hint),
-        style: const TextStyle(color: AppColors.ink, fontSize: 14, height: 1.5),
-        validator: (value) => (value?.trim().length ?? 0) < 5
-            ? 'Please provide a little more detail.'
-            : null,
+        style: AppText.body,
+        validator: (value) {
+          final length = value?.trim().length ?? 0;
+          if (length == 0) return 'Please add a reason.';
+          return length < 5 ? 'Please provide a little more detail.' : null;
+        },
       ),
     ],
   );
@@ -120,17 +85,18 @@ class RequestReasonField extends StatelessWidget {
 
 class CleanRequestForm extends StatelessWidget {
   const CleanRequestForm({
-    required this.title,
-    required this.description,
     required this.formKey,
     required this.fields,
     required this.loading,
     required this.onSubmit,
+    this.title,
     this.editing = false,
     this.errorMessage,
     super.key,
   });
-  final String title, description;
+
+  /// Omitted when the page's top bar already names the form.
+  final String? title;
   final GlobalKey<FormState> formKey;
   final List<Widget> fields;
   final bool loading, editing;
@@ -139,26 +105,12 @@ class CleanRequestForm extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListView(
     keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-    padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
+    padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
     children: [
-      Text(
-        title,
-        style: const TextStyle(
-          color: AppColors.ink,
-          fontSize: 22,
-          fontWeight: FontWeight.w700,
-        ),
-      ),
-      const SizedBox(height: 6),
-      Text(
-        description,
-        style: const TextStyle(
-          color: AppColors.muted,
-          fontSize: 13,
-          height: 1.5,
-        ),
-      ),
-      const SizedBox(height: 24),
+      if (title != null) ...[
+        Text(title!, style: AppText.title),
+        const SizedBox(height: 20),
+      ],
       Form(
         key: formKey,
         child: Column(
@@ -171,49 +123,25 @@ class CleanRequestForm extends StatelessWidget {
                 liveRegion: true,
                 child: Text(
                   errorMessage!,
-                  style: const TextStyle(
-                    color: AppColors.danger,
-                    fontSize: 13,
-                    height: 1.5,
-                  ),
+                  style: AppText.caption.copyWith(color: AppColors.danger),
                 ),
               ),
             ],
             const SizedBox(height: 24),
-            ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 48),
-              child: FilledButton.icon(
-                onPressed: loading ? null : onSubmit,
-                style: FilledButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 14,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  textStyle: const TextStyle(
-                    fontFamily: 'Inter',
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                icon: loading
-                    ? const AppLoadingIndicator(
-                        size: 16,
-                        strokeWidth: 2,
-                        color: Colors.white,
-                      )
-                    : Icon(
-                        editing ? LucideIcons.check : LucideIcons.send,
-                        size: 16,
-                      ),
-                label: Text(
-                  loading
-                      ? (editing ? 'Saving...' : 'Submitting...')
-                      : (editing ? 'Save changes' : 'Submit request'),
-                ),
-              ),
+            FilledButton(
+              onPressed: loading ? null : onSubmit,
+              child: loading
+                  ? Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const AppLoadingIndicator(size: 16, strokeWidth: 2),
+                        const SizedBox(width: 10),
+                        Flexible(
+                          child: Text(editing ? 'Saving...' : 'Submitting...'),
+                        ),
+                      ],
+                    )
+                  : Text(editing ? 'Save changes' : 'Submit request'),
             ),
           ],
         ),
@@ -247,7 +175,7 @@ class RequestTimeField extends StatelessWidget {
         readOnly: true,
         enabled: enabled,
         initialValue: value?.format(context),
-        style: const TextStyle(color: AppColors.ink, fontSize: 14),
+        style: AppText.body,
         decoration: cleanRequestInput('Select time', icon: LucideIcons.clock)
             .copyWith(
               suffixIcon: clearable && value != null
@@ -256,11 +184,7 @@ class RequestTimeField extends StatelessWidget {
                       onPressed: enabled ? () => onChanged(null) : null,
                       icon: const Icon(LucideIcons.x, size: 18),
                     )
-                  : const Icon(
-                      LucideIcons.clock,
-                      size: 18,
-                      color: AppColors.muted,
-                    ),
+                  : null,
             ),
         onTap: () async {
           final time = await showTimePicker(

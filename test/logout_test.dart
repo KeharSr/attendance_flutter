@@ -18,7 +18,7 @@ import 'package:attendance_flutter/features/dashboard/presentation/view/dashboar
 import 'package:attendance_flutter/features/dashboard/presentation/view/profile_view.dart';
 import 'package:attendance_flutter/features/dashboard/presentation/view_model/view_model/dashboard_navigation.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -401,6 +401,9 @@ void main() {
           .select(DashboardTab.settings);
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(InkWell, 'Profile'));
+      await tester.pumpAndSettle();
+      // Let the sign-in message clear; it covers the bottom of the page.
+      await tester.pump(const Duration(seconds: 5));
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Sign out'));
       await tester.pumpAndSettle();

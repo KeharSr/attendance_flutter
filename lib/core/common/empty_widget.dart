@@ -1,43 +1,36 @@
-import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'app_theme.dart';
 
 class EmptyWidget extends StatelessWidget {
-  const EmptyWidget({required this.message, this.description, super.key});
+  const EmptyWidget({
+    required this.message,
+    this.description,
+    this.icon = LucideIcons.inbox,
+    super.key,
+  });
 
   final String message;
   final String? description;
+  final IconData icon;
 
   @override
   Widget build(BuildContext context) => Center(
     child: Padding(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(32),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Image.asset(
-            'assets/images/man.png',
-            width: 180,
-            height: 180,
-            fit: BoxFit.contain,
-            excludeFromSemantics: true,
-          ),
-          const SizedBox(height: 20),
-          Text(
-            message,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: AppColors.ink,
-              fontSize: 15,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
+          Icon(icon, size: 32, color: AppColors.hint),
+          const SizedBox(height: 14),
+          Text(message, textAlign: TextAlign.center, style: AppText.heading),
           if (description != null) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: 4),
             Text(
               description!,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.muted, fontSize: 13),
+              style: AppText.caption,
             ),
           ],
         ],

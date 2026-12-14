@@ -4,7 +4,7 @@ import '../widgets/leave_request_form.dart';
 
 import 'package:attendance_flutter/core/dependency_injection/dependency_injection.dart';
 import 'package:attendance_flutter/features/leave/domain/entity/leave_entity.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class EditLeaveView extends ConsumerStatefulWidget {
@@ -43,7 +43,7 @@ class _EditLeaveViewState extends ConsumerState<EditLeaveView> {
       canPop: !state.isLoading,
       child: Scaffold(
         appBar: const AppTopBar(
-          title: 'Leave',
+          title: 'Edit leave request',
           automaticallyImplyLeading: true,
         ),
         body: SafeArea(

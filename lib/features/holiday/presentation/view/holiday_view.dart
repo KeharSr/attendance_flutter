@@ -1,8 +1,7 @@
-import 'package:attendance_flutter/features/holiday/presentation/widgets/holiday_colors.dart';
 import 'package:attendance_flutter/core/common/app_top_bar.dart';
 import 'package:attendance_flutter/core/dependency_injection/dependency_injection.dart';
 import 'package:attendance_flutter/features/holiday/presentation/widgets/holiday_section.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class HolidayView extends ConsumerStatefulWidget {
@@ -26,13 +25,11 @@ class _HolidayViewState extends ConsumerState<HolidayView> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: Colors.white,
     appBar: const AppTopBar(title: 'Holidays', automaticallyImplyLeading: true),
     body: SafeArea(
       top: false,
       child: LayoutBuilder(
         builder: (context, constraints) => RefreshIndicator(
-          color: HolidayColors.red,
           onRefresh: _refresh,
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
@@ -42,10 +39,9 @@ class _HolidayViewState extends ConsumerState<HolidayView> {
                 constraints: const BoxConstraints(maxWidth: 720),
                 child: HolidaySection(
                   showHeader: false,
-                  showCard: false,
                   calendarHeight: (constraints.maxHeight - 260).clamp(
                     320.0,
-                    520.0,
+                    400.0,
                   ),
                 ),
               ),

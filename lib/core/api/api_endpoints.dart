@@ -5,6 +5,7 @@ class ApiEndpoints {
   // static const String baseUrl = 'http://10.0.2.2:5000/api/v1';
 
   static const String createUser = "$baseUrl/users/createUser";
+  static const String resetPassword = "$baseUrl/users/resetPassword";
 
   // =======================user routes========================
   static const String loginUser = "$baseUrl/users/loginUser";
@@ -13,6 +14,8 @@ class ApiEndpoints {
 
   static const String registerDevice = '$baseUrl/notifications/register';
   static const String unregisterDevice = '$baseUrl/notifications/unregister';
+  static const String profilePicture = "$baseUrl/users/profilePicture";
+  static const String citizenship = "$baseUrl/users/citizenship";
 
   // =======================attendance routes========================
   static const String clockIn = "$baseUrl/attendance/clockin";

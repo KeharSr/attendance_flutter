@@ -13,7 +13,7 @@ import 'package:attendance_flutter/features/dashboard/presentation/view/dashboar
 import 'package:attendance_flutter/features/dashboard/presentation/view_model/widgets/attendance_clock.dart';
 import 'package:dartz/dartz.dart' hide State;
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -21,8 +21,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'helpers/attendance_repository_stub.dart';
 
 AttendanceEntity session({String? checkout}) => AttendanceEntity(
-  id: 1,
-  userId: 7,
+  id: '1',
+  userId: '7',
   checkIn: '2026-11-04T08:00:00',
   checkout: checkout,
   workDate: '2026-11-04',
@@ -62,8 +62,8 @@ void main() {
         const Right<Failure, AttendanceEntity?>(null),
       );
       data = {
-        'id': 1,
-        'user_id': 7,
+        'id': '1',
+        'user_id': '7',
         'check_in': '2026-11-04T08:00:00',
         'check_out': '2026-11-04T12:00:00',
         'work_date': '2026-11-04',
@@ -294,8 +294,8 @@ void main() {
       expect(completed.isForDate(DateTime(2026, 11, 4, 23, 59)), isTrue);
       expect(completed.isForDate(DateTime(2026, 11, 5)), isFalse);
       final timestampWorkDate = AttendanceEntity(
-        id: 1,
-        userId: 7,
+        id: '1',
+        userId: '7',
         checkIn: completed.checkIn,
         checkout: completed.checkout,
         workDate: '2026-11-04T00:00:00.000Z',
@@ -366,9 +366,7 @@ void main() {
       );
       expect(
         tester
-            .widget<OutlinedButton>(
-              find.widgetWithText(OutlinedButton, 'Clock in'),
-            )
+            .widget<FilledButton>(find.widgetWithText(FilledButton, 'Clock in'))
             .onPressed,
         isNotNull,
       );

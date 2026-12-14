@@ -1,4 +1,5 @@
 import 'helpers/attendance_repository_stub.dart';
+import 'helpers/citizenship_stub.dart';
 
 import 'package:attendance_flutter/features/dashboard/domain/usecase/today_attendance_usecase.dart';
 import 'package:attendance_flutter/core/common/app_theme.dart';
@@ -9,7 +10,7 @@ import 'package:attendance_flutter/features/dashboard/presentation/view_model/vi
 import 'package:attendance_flutter/features/leave/presentation/view_model/view_model/leave_view_model.dart';
 import 'package:attendance_flutter/features/overtime/presentation/view_model/view_model/overtime_view_model.dart';
 import 'package:attendance_flutter/features/missing_attendance/presentation/view_model/view_model/missing_attendance_view_model.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -46,6 +47,9 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(prefs),
+        getCitizenshipUsecaseProvider.overrideWithValue(
+          StubGetCitizenshipUsecase(),
+        ),
         leaveViewModelProvider.overrideWith(_Leave.new),
         overtimeViewModelProvider.overrideWith(_Overtime.new),
         missingAttendanceViewModelProvider.overrideWith(_Missing.new),
@@ -97,11 +101,11 @@ void main() {
     expect(find.text('Test Employee'), findsWidgets);
     expect(find.text('9800000000'), findsOneWidget);
     await tester.scrollUntilVisible(
-      find.text('Account'),
+      find.text('Security'),
       150,
       scrollable: find.byType(Scrollable).first,
     );
-    expect(find.text('Account'), findsOneWidget);
+    expect(find.text('Security'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 }

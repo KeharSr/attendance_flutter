@@ -126,6 +126,27 @@ class ApiClient {
     );
   }
 
+  Future<Response<T>> postMultipart<T>(
+    String path, {
+    required Map<String, dynamic> fields, 
+    Map<String, Object?>? queryParameters,
+    CancelToken? cancelToken,
+    ProgressCallback? onSendProgress,
+  }) {
+    return _request(
+      method: 'POST',
+      path: path,
+      data: FormData.fromMap(fields),
+      queryParameters: queryParameters,
+      options: Options(
+        sendTimeout: const Duration(seconds: 60),
+        receiveTimeout: const Duration(seconds: 30),
+      ),
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+    );
+  }
+
   Future<Response<T>> put<T>(
     String path, {
     Object? data,

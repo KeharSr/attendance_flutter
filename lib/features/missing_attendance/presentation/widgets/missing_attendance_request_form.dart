@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:attendance_flutter/core/common/app_theme.dart';
 import 'package:attendance_flutter/core/common/app_date_field.dart';
 import 'package:attendance_flutter/core/common/app_date_picker.dart';
@@ -31,10 +31,7 @@ class MissingAttendanceRequestForm extends StatelessWidget {
   final String? errorMessage;
   @override
   Widget build(BuildContext context) => CleanRequestForm(
-    title: editing ? 'Edit attendance report' : 'Report missing attendance',
-    description: editing
-        ? 'Update the date, corrected times and reason.'
-        : 'Add the date and times that were not recorded.',
+    title: editing ? null : 'Report missing attendance',
     formKey: formKey,
     loading: loading,
     editing: editing,
@@ -77,13 +74,9 @@ class MissingAttendanceRequestForm extends StatelessWidget {
       const SizedBox(height: 8),
       Text(
         editing
-            ? 'Provide at least one time. Check-out must be after check-in.'
+            ? 'Add at least one time. Check-out must be the later one.'
             : 'Check-out must be after check-in on the same day.',
-        style: const TextStyle(
-          color: AppColors.muted,
-          fontSize: 12,
-          height: 1.4,
-        ),
+        style: AppText.caption,
       ),
       const SizedBox(height: 20),
       RequestReasonField(

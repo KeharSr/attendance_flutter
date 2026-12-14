@@ -2,6 +2,7 @@ import 'package:attendance_flutter/core/common/request_list_page.dart';
 import 'package:attendance_flutter/core/common/request_history_filters.dart';
 import 'package:attendance_flutter/core/common/date_time_utils.dart';
 import 'package:attendance_flutter/core/common/app_snackbar.dart';
+import 'package:attendance_flutter/core/common/app_theme.dart';
 import 'package:attendance_flutter/core/dependency_injection/dependency_injection.dart';
 import 'package:attendance_flutter/features/overtime/presentation/view/overtime_history_view.dart';
 
@@ -9,7 +10,7 @@ import 'edit_overtime_view.dart';
 import '../widgets/overtime_request_form.dart';
 
 import 'package:attendance_flutter/features/overtime/domain/entity/overtime_entity.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class OvertimeView extends ConsumerStatefulWidget {
@@ -130,9 +131,7 @@ class _OvertimeViewState extends ConsumerState<OvertimeView> {
             child: const Text('Cancel'),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: const Color(0xFFBD5D63),
-            ),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
             onPressed: () => Navigator.pop(dialogContext, true),
             child: const Text('Delete'),
           ),

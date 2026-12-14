@@ -1,5 +1,4 @@
-import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:attendance_flutter/core/common/app_theme.dart';
 import 'package:attendance_flutter/core/common/compact_request_card.dart';
 import 'package:attendance_flutter/features/overtime/domain/entity/overtime_entity.dart';
@@ -29,7 +28,6 @@ class OvertimeHistoryCardWidget extends StatelessWidget {
       title: overtimeDate(request.workDate),
       reason: request.reason,
       status: request.status,
-      icon: LucideIcons.calendarClock,
       onView: onView,
       onEdit: onEdit,
       onDelete: onDelete,
@@ -37,7 +35,6 @@ class OvertimeHistoryCardWidget extends StatelessWidget {
       details: [
         CompactRequestInfo(
           overtimeRange(request.overtimeStartTime, request.overtimeEndTime),
-          icon: LucideIcons.clock,
         ),
         CompactRequestInfo(
           overtimeHours(
@@ -45,15 +42,13 @@ class OvertimeHistoryCardWidget extends StatelessWidget {
             request.overtimeEndTime,
             hours: request.overtimeRequestedHours,
           ),
-          emphasis: true,
-          color: AppColors.ink,
           semanticLabel: 'Requested hours',
         ),
         if (request.status.trim().toLowerCase() == 'approved' &&
             accepted != 'Not provided')
           CompactRequestInfo(
             accepted,
-            icon: LucideIcons.circleCheck,
+            label: 'Accepted',
             color: AppColors.success,
             semanticLabel: 'Accepted hours',
           ),

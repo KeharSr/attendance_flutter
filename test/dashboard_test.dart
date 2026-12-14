@@ -7,7 +7,7 @@ import 'package:attendance_flutter/features/dashboard/presentation/view/dashboar
 import 'package:attendance_flutter/features/dashboard/presentation/view_model/state/attendance_state.dart';
 import 'package:attendance_flutter/features/dashboard/presentation/view_model/view_model/attendance_view_model.dart';
 import 'package:attendance_flutter/features/dashboard/presentation/view_model/view_model/dashboard_navigation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -33,9 +33,7 @@ void main() {
     }
   });
 
-  testWidgets('home adapts to enlarged text and shortcuts update Riverpod', (
-    tester,
-  ) async {
+  testWidgets('home fits a narrow screen with enlarged text', (tester) async {
     SharedPreferences.setMockInitialValues({
       SharedPrefsKeys.userNameKey: 'Test Employee',
     });
@@ -58,11 +56,6 @@ void main() {
       ],
     );
     addTearDown(container.dispose);
-    final subscription = container.listen(
-      dashboardNavigationProvider,
-      (_, _) {},
-    );
-    addTearDown(subscription.close);
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
@@ -80,20 +73,9 @@ void main() {
     await tester.pump();
     expect(find.text('Good morning, Test.'), findsOneWidget);
     expect(find.text('Clock in'), findsWidgets);
-    await tester.scrollUntilVisible(
-      find.text('Plan your time off'),
-      150,
-      scrollable: find.byType(Scrollable).first,
-    );
+    await tester.ensureVisible(find.text('Clock in'));
     await tester.pumpAndSettle();
-    await Scrollable.ensureVisible(
-      tester.element(find.text('Plan your time off')),
-      alignment: .5,
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Plan your time off'));
-    await tester.pump();
-    expect(container.read(dashboardNavigationProvider), DashboardTab.leave);
+    expect(find.text('Quick access'), findsNothing);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
   });

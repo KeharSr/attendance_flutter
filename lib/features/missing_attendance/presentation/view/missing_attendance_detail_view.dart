@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:attendance_flutter/core/common/clean_request_detail.dart';
 import 'package:attendance_flutter/core/common/styled_request_ui.dart';
 import 'package:attendance_flutter/core/common/request_detail_ui.dart';
@@ -34,7 +34,7 @@ class MissingAttendanceDetailView extends StatelessWidget {
       dateValue: report == null ? '' : styledRequestDate(report.missingDate),
       status: report?.status ?? '',
       reason: report?.reason ?? '',
-      rejectionReason: report?.rejectReason,
+      adminNote: _rejectionNote(report),
       fields: report == null
           ? []
           : [
@@ -55,4 +55,13 @@ class MissingAttendanceDetailView extends StatelessWidget {
             ],
     );
   }
+}
+
+RequestDetailNote? _rejectionNote(MissingAttendanceEntity? report) {
+  if (report?.status.trim().toLowerCase() != 'rejected') return null;
+  final reason = report?.rejectReason?.trim() ?? '';
+  return RequestDetailNote(
+    label: 'Rejection reason',
+    value: reason.isEmpty ? 'No rejection reason provided.' : reason,
+  );
 }

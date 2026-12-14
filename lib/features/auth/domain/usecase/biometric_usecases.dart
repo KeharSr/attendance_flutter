@@ -1,4 +1,5 @@
 import 'package:attendance_flutter/core/error/failure.dart';
+import 'package:attendance_flutter/features/auth/domain/entity/auth_entity.dart';
 import 'package:attendance_flutter/features/auth/domain/entity/biometric_status.dart';
 import 'package:attendance_flutter/features/auth/domain/repository/auth_repository.dart';
 import 'package:dartz/dartz.dart';
@@ -29,6 +30,13 @@ class DisableBiometricAndLogoutUsecase {
   const DisableBiometricAndLogoutUsecase(this.repository);
   final IAuthRepository repository;
   Future<Either<Failure, String>> call() => repository.logoutUser();
+}
+
+/// Finds a saved session that may continue without signing in again.
+class GetResumableUserUsecase {
+  const GetResumableUserUsecase(this.repository);
+  final IAuthRepository repository;
+  Future<Either<Failure, AuthEntity?>> call() => repository.getResumableUser();
 }
 
 /// Token cleanup already ran in the HTTP interceptor before this is called.

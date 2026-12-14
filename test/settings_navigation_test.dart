@@ -4,12 +4,13 @@ import 'package:attendance_flutter/features/dashboard/presentation/view/attendan
 import 'package:attendance_flutter/features/dashboard/presentation/view/profile_view.dart';
 import 'package:attendance_flutter/features/holiday/presentation/view/holiday_view.dart';
 import 'package:attendance_flutter/features/settings/presentation/view/settings_view.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'helpers/attendance_repository_stub.dart';
+import 'helpers/citizenship_stub.dart';
 
 void main() {
   testWidgets(
@@ -21,6 +22,9 @@ void main() {
         ProviderScope(
           overrides: [
             sharedPreferencesProvider.overrideWithValue(prefs),
+            getCitizenshipUsecaseProvider.overrideWithValue(
+              StubGetCitizenshipUsecase(),
+            ),
             attendanceHistoryUsecaseProvider.overrideWithValue(
               AttendanceHistoryUsecase(repository: StubAttendanceRepository()),
             ),

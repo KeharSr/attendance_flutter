@@ -81,6 +81,25 @@ class AuthRepositoryImpl implements IAuthRepository {
   }
 
   @override
+  Future<Either<Failure, AuthEntity?>> getResumableUser() async {
+    try {
+      final user = _session.getSavedUser();
+      if (user == null) return const Right(null);
+      final refresh = await _tokenStore.getRefreshToken();
+      if (refresh == null || refresh.isEmpty) return const Right(null);
+      // Employees who enabled biometrics unlock the app on every fresh start.
+      if (await _tokenStore.isBiometricEnabledFor(user.id ?? '')) {
+        return const Right(null);
+      }
+      return Right(user);
+    } catch (_) {
+      return const Left(
+        ServerFailure(message: 'Unable to read the saved session.'),
+      );
+    }
+  }
+
+  @override
   Future<Either<Failure, BiometricStatus>> getBiometricStatus() async {
     try {
       final userId = _session.getSavedUser()?.id;
@@ -210,6 +229,102 @@ class AuthRepositoryImpl implements IAuthRepository {
       return const Left(
         ServerFailure(message: 'Unable to clear the saved profile.'),
       );
+    }
+  }
+
+  @override
+  Future<Either<Failure, bool>> resetPassword({
+    required String currentPassword,
+    required String password,
+  }) async {
+    try {
+      final response = await _authDataSource.resetPassword(
+        currentPassword: currentPassword,
+        password: password,
+      );
+
+      if (response) {
+        return const Right(true);
+      }
+
+      return Left(ServerFailure(message: 'Failed to reset password'));
+    } on ApiException catch (error) {
+      return Left(
+        ServerFailure(message: error.message, statusCode: error.statusCode),
+      );
+    } catch (e) {
+      return Left(ServerFailure(message: e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, bool>> uploadProfilePicture({
+    required String profileUrl,
+  }) async {
+    try {
+      final response = await _authDataSource.uploadProfilePicture(
+        profileUrl: profileUrl,
+      );
+
+      if (response) {
+        return const Right(true);
+      }
+      return Left(ServerFailure(message: 'Failed upload profile picture'));
+    } catch (e) {
+      return Left(ServerFailure(message: e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, String?>> getProfilePicture() async {
+    try {
+      return Right(await _authDataSource.getProfilePicture());
+    } catch (e) {
+      return Left(ServerFailure(message: e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, String?>> getCitizenship() => _citizenshipRequest(
+    _authDataSource.getCitizenship,
+    fallback: 'Unable to load your citizenship. Please try again.',
+  );
+
+  @override
+  Future<Either<Failure, String?>> uploadCitizenship({
+    required String filePath,
+  }) => _citizenshipRequest(
+    () => _authDataSource.uploadCitizenship(filePath: filePath),
+    fallback: 'Unable to upload your citizenship. Please try again.',
+  );
+
+  @override
+  Future<void> deleteCitizenshipPhoto(String filePath) =>
+      _authDataSource.deleteCitizenshipPhoto(filePath);
+
+  /// Shows the server's message, or plain wording when there is none.
+  Future<Either<Failure, String?>> _citizenshipRequest(
+    Future<String?> Function() request, {
+    required String fallback,
+  }) async {
+    try {
+      return Right(await request());
+    } on ApiException catch (error) {
+      final data = error.data;
+      final hasMessage =
+          error.type == null || data is Map && data['message'] is String;
+      final message = hasMessage
+          ? error.message
+          : error.statusCode == 413
+          ? 'The image is too large (max 5 MB).'
+          : error.statusCode == null
+          ? 'Check your connection and try again.'
+          : fallback;
+      return Left(
+        ServerFailure(message: message, statusCode: error.statusCode),
+      );
+    } catch (_) {
+      return Left(ServerFailure(message: fallback));
     }
   }
 }

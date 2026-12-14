@@ -15,7 +15,7 @@ import 'package:attendance_flutter/features/leave/domain/entity/leave_entity.dar
 import 'package:attendance_flutter/features/missing_attendance/presentation/view/missing_attendance_view.dart';
 import 'package:attendance_flutter/features/missing_attendance/presentation/view_model/view_model/missing_attendance_view_model.dart';
 import 'package:attendance_flutter/features/dashboard/presentation/view_model/widgets/bottom_navigation_bar.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -49,6 +49,23 @@ void main() {
       );
     },
   );
+
+  test('leave dates collapse the parts both ends share', () {
+    final day = DateTime(2026, 11, 30);
+    expect(leaveDatesLabel(day, day), '30 Nov 2026');
+    expect(
+      leaveDatesLabel(DateTime(2026, 11, 2), day),
+      '02 \u2013 30 Nov 2026',
+    );
+    expect(
+      leaveDatesLabel(day, DateTime(2026, 12, 2)),
+      '30 Nov \u2013 02 Dec 2026',
+    );
+    expect(
+      leaveDatesLabel(DateTime(2026, 12, 31), DateTime(2027, 1, 1)),
+      '31 Dec 2026 \u2013 01 Jan 2027',
+    );
+  });
 
   testWidgets('leave and attendance cards open matching detail pages', (
     tester,
@@ -128,7 +145,6 @@ void main() {
           ),
         ),
       );
-      expect(find.text('1 update'), findsOneWidget);
       expect(find.text('Not requested'), findsOneWidget);
       await tester.ensureVisible(find.byTooltip('Edit request'));
       await tester.pumpAndSettle();

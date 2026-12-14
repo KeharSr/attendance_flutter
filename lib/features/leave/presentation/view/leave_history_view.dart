@@ -3,7 +3,7 @@ import 'package:attendance_flutter/core/common/request_summary.dart';
 import 'package:attendance_flutter/core/common/request_ui.dart';
 import 'package:attendance_flutter/features/leave/domain/entity/leave_entity.dart';
 import 'package:attendance_flutter/features/leave/presentation/widgets/leave_history_card_widget.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'leave_detail_view.dart';
 

@@ -1,10 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:attendance_flutter/core/common/app_theme.dart';
+import 'package:material_ui/material_ui.dart';
 
+/// Marks holidays in the calendar; everything else uses [AppColors].
 abstract final class HolidayColors {
-  static const red = Color(0xFFDC3545);
-  static const redDark = Color(0xFFAA2435);
-  static const redLight = Color(0xFFFFF1F2);
-  static const border = Color(0xFFEAECF0);
-  static const ink = Color(0xFF253041);
-  static const muted = Color(0xFF7C8593);
+  static const Color red = AppColors.danger;
 }

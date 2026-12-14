@@ -3,7 +3,7 @@ import 'package:attendance_flutter/core/common/app_snackbar.dart';
 import 'package:attendance_flutter/core/common/date_time_utils.dart';
 import 'package:attendance_flutter/core/dependency_injection/dependency_injection.dart';
 import 'package:attendance_flutter/features/overtime/domain/entity/overtime_entity.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../widgets/overtime_request_form.dart';
@@ -65,7 +65,7 @@ class _EditOvertimeViewState extends ConsumerState<EditOvertimeView> {
       canPop: !isLoading,
       child: Scaffold(
         appBar: const AppTopBar(
-          title: 'Overtime',
+          title: 'Edit overtime request',
           automaticallyImplyLeading: true,
         ),
         body: SafeArea(

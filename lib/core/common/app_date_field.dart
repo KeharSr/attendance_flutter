@@ -4,7 +4,7 @@ import 'package:attendance_flutter/core/common/date_time_utils.dart';
 import 'app_theme.dart';
 import 'request_form_ui.dart';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AppDateField extends StatelessWidget {
   const AppDateField({
@@ -29,7 +29,7 @@ class AppDateField extends StatelessWidget {
         enabled: enabled,
         onTap: onTap,
         initialValue: date == null ? null : DateTimeUtils.formatDate(date!),
-        style: const TextStyle(color: AppColors.ink, fontSize: 14),
+        style: AppText.body,
         decoration: cleanRequestInput(
           'Select date',
           icon: LucideIcons.calendar,

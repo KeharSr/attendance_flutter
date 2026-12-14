@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
 
+import 'app_card.dart';
 import 'app_theme.dart';
 import 'app_top_bar.dart';
 import 'compact_request_card.dart';
@@ -13,18 +13,28 @@ class CleanRequestDetail extends StatelessWidget {
     required this.status,
     required this.reason,
     required this.fields,
-    this.rejectionReason,
+    this.decisionFields = const [],
+    this.adminNote,
+    this.footer = const [],
     this.found = true,
     super.key,
   });
   final String title, dateLabel, dateValue, status, reason;
-  final String? rejectionReason;
   final List<Widget> fields;
+
+  /// Extra rows describing what the administrator approved.
+  final List<Widget> decisionFields;
+
+  /// The administrator's comment or rejection reason.
+  final RequestDetailNote? adminNote;
+
+  /// Quiet lines under the cards, such as timestamps.
+  final List<String> footer;
   final bool found;
+
   @override
   Widget build(BuildContext context) {
     final normalized = status.trim().toLowerCase();
-    final rejected = normalized == 'rejected';
     final decision = switch (normalized) {
       'approved' => 'Your request has been approved.',
       'rejected' => 'Your request has been rejected.',
@@ -32,121 +42,89 @@ class CleanRequestDetail extends StatelessWidget {
       'cancelled' || 'canceled' => 'This request has been cancelled.',
       _ => 'No administrator decision is available.',
     };
+    final closed =
+        normalized == 'rejected' ||
+        normalized == 'cancelled' ||
+        normalized == 'canceled';
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: AppColors.background,
       appBar: AppTopBar(title: title, automaticallyImplyLeading: true),
       body: !found
           ? const Center(child: Text('Request not found.'))
           : SafeArea(
               top: false,
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+                padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
                 child: Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 640),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Row(
-                          children: [
-                            const Icon(
-                              LucideIcons.calendar,
-                              size: 14,
-                              color: AppColors.muted,
-                            ),
-                            const SizedBox(width: 6),
-                            Expanded(
-                              child: Text(
-                                dateLabel,
-                                style: const TextStyle(
-                                  color: AppColors.muted,
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 6),
+                        Text(dateLabel, style: AppText.caption),
+                        const SizedBox(height: 2),
                         Wrap(
-                          spacing: 12,
+                          spacing: 10,
                           runSpacing: 8,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            Text(
-                              dateValue,
-                              style: const TextStyle(
-                                color: AppColors.ink,
-                                fontSize: 22,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
+                            Text(dateValue, style: AppText.title),
                             RequestStatusPill(status),
                           ],
                         ),
                         const SizedBox(height: 20),
-                        Material(
-                          color: Colors.white,
-                          elevation: 1,
-                          shadowColor: const Color(0x14163449),
-                          surfaceTintColor: Colors.transparent,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            side: const BorderSide(color: Color(0xFFE4E7EC)),
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.all(16),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                const RequestDetailSectionTitle(
-                                  'Employee Request',
-                                  icon: LucideIcons.fileText,
-                                ),
-                                const SizedBox(height: 12),
-                                ...fields,
-                                const SizedBox(height: 12),
-                                RequestDetailNote(
-                                  label: 'Reason',
-                                  value: reason.trim().isEmpty
-                                      ? 'No reason provided'
-                                      : reason,
-                                ),
-                                const Divider(
-                                  height: 32,
-                                  color: Color(0xFFEAECF0),
-                                ),
-                                RequestDetailSectionTitle(
-                                  rejected ||
-                                          normalized == 'cancelled' ||
-                                          normalized == 'canceled'
-                                      ? 'Administrator Decision'
-                                      : 'Administrator Approval',
-                                  icon: LucideIcons.shieldCheck,
-                                ),
-                                const SizedBox(height: 10),
-                                Text(
-                                  decision,
-                                  style: const TextStyle(
-                                    color: AppColors.muted,
-                                    fontSize: 13,
-                                    height: 1.5,
-                                  ),
-                                ),
-                                if (rejected) ...[
-                                  const SizedBox(height: 16),
-                                  RequestDetailNote(
-                                    label: 'Rejection reason',
-                                    value:
-                                        rejectionReason?.trim().isNotEmpty ==
-                                            true
-                                        ? rejectionReason!
-                                        : 'No rejection reason provided.',
-                                  ),
-                                ],
-                              ],
-                            ),
+                        AppCard(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              const Text(
+                                'Employee Request',
+                                style: AppText.heading,
+                              ),
+                              const SizedBox(height: 8),
+                              ...fields,
+                              const SizedBox(height: 8),
+                              RequestDetailNote(
+                                label: 'Reason',
+                                value: reason.trim().isEmpty
+                                    ? 'No reason provided'
+                                    : reason,
+                              ),
+                            ],
                           ),
                         ),
+                        const SizedBox(height: 12),
+                        AppCard(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text(
+                                closed
+                                    ? 'Administrator Decision'
+                                    : 'Administrator Approval',
+                                style: AppText.heading,
+                              ),
+                              const SizedBox(height: 6),
+                              Text(decision, style: AppText.caption),
+                              if (decisionFields.isNotEmpty) ...[
+                                const SizedBox(height: 8),
+                                ...decisionFields,
+                              ],
+                              if (adminNote != null) ...[
+                                const SizedBox(height: 12),
+                                adminNote!,
+                              ],
+                            ],
+                          ),
+                        ),
+                        if (footer.isNotEmpty) ...[
+                          const SizedBox(height: 16),
+                          for (final line in footer)
+                            Text(
+                              line,
+                              style: AppText.caption.copyWith(fontSize: 12),
+                            ),
+                        ],
                       ],
                     ),
                   ),
@@ -157,76 +135,27 @@ class CleanRequestDetail extends StatelessWidget {
   }
 }
 
-class RequestDetailSectionTitle extends StatelessWidget {
-  const RequestDetailSectionTitle(this.title, {required this.icon, super.key});
-  final String title;
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Padding(
-        padding: const EdgeInsets.only(top: 2),
-        child: Icon(icon, size: 16, color: AppColors.muted),
-      ),
-      const SizedBox(width: 8),
-      Expanded(
-        child: Text(
-          title,
-          style: const TextStyle(
-            color: AppColors.ink,
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
 class RequestDetailRow extends StatelessWidget {
   const RequestDetailRow({
     required this.label,
     required this.value,
     this.emphasis = false,
-    this.small = false,
     this.color = AppColors.ink,
-    this.icon,
     super.key,
   });
   final String label, value;
-  final bool emphasis, small;
+  final bool emphasis;
   final Color color;
-  final IconData? icon;
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 7),
+    padding: const EdgeInsets.symmetric(vertical: 6),
     child: LayoutBuilder(
       builder: (context, constraints) {
-        final labelText = Row(
-          children: [
-            if (icon != null) ...[
-              Icon(icon, size: 13, color: AppColors.muted),
-              const SizedBox(width: 6),
-            ],
-            Flexible(
-              child: Text(
-                label,
-                style: TextStyle(
-                  color: AppColors.muted,
-                  fontSize: small ? 11 : 12,
-                ),
-              ),
-            ),
-          ],
-        );
-        final valueStyle = TextStyle(
-          color: small ? AppColors.muted : color,
-          fontSize: small ? 11 : 13,
-          fontWeight: emphasis ? FontWeight.w700 : FontWeight.w400,
-          height: 1.4,
+        final labelText = Text(label, style: AppText.caption);
+        final valueStyle = AppText.body.copyWith(
+          color: color,
+          fontWeight: emphasis ? FontWeight.w600 : FontWeight.w400,
         );
         if (constraints.maxWidth < 280 ||
             MediaQuery.textScalerOf(context).scale(13) > 18) {
@@ -234,7 +163,7 @@ class RequestDetailRow extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               labelText,
-              const SizedBox(height: 4),
+              const SizedBox(height: 2),
               Text(value, style: valueStyle),
             ],
           );
@@ -267,23 +196,9 @@ class RequestDetailNote extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text(
-        label,
-        style: const TextStyle(
-          color: AppColors.muted,
-          fontSize: 12,
-          fontWeight: FontWeight.w500,
-        ),
-      ),
-      const SizedBox(height: 6),
-      Text(
-        value,
-        style: const TextStyle(
-          color: AppColors.ink,
-          fontSize: 13,
-          height: 1.55,
-        ),
-      ),
+      Text(label, style: AppText.caption),
+      const SizedBox(height: 4),
+      Text(value, style: AppText.body),
     ],
   );
 }
