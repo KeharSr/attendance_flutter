@@ -5,6 +5,8 @@ abstract interface class IAttendanceDataSource {
     required double latitude,
     required double longitude,
     required num accuracy,
+    required String attendanceMethod,
+    String? selfiePath,
   });
 
   Future<AttendanceModel> clockOut({

@@ -5,6 +5,7 @@ import 'package:attendance_flutter/features/dashboard/domain/usecase/clockout_us
 import 'package:attendance_flutter/features/dashboard/presentation/view_model/state/attendance_state.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:image_picker/image_picker.dart';
 
 class AttendanceViewModel extends Notifier<AttendanceState> {
   @override
@@ -33,6 +34,22 @@ class AttendanceViewModel extends Notifier<AttendanceState> {
 
     try {
       final clockInUseCase = ref.read(clockInUseCaseProvider);
+      final role = ref.read(authViewModelProvider).user?.role;
+      final needsSelfie = role == 'sales';
+      String? selfiePath;
+      if (needsSelfie) {
+        final selfie = await getSelfieImage();
+        if (!ref.mounted) return;
+        if (selfie == null) {
+          state = state.copyWith(
+            isLoading: false,
+            errorMessage: 'A selfie is required to clock in.',
+          );
+          return;
+        }
+        selfiePath = selfie.path;
+      }
+
       final Position position = await GeoLocation.getCurrentLocation();
 
       final result = await clockInUseCase.call(
@@ -40,6 +57,8 @@ class AttendanceViewModel extends Notifier<AttendanceState> {
           latitude: position.latitude,
           longitude: position.longitude,
           accuracy: position.accuracy,
+          attendanceMethod: needsSelfie ? 'selfie' : 'button',
+          selfiePath: selfiePath,
         ),
       );
 
@@ -152,5 +171,15 @@ class AttendanceViewModel extends Notifier<AttendanceState> {
         todayErrorMessage: error.toString(),
       );
     }
+  }
+
+  Future<XFile?> getSelfieImage() {
+    return ImagePicker().pickImage(
+      source: ImageSource.camera,
+      preferredCameraDevice: CameraDevice.front,
+      maxWidth: 1080,
+      maxHeight: 1080,
+      imageQuality: 80,
+    );
   }
 }

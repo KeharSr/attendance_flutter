@@ -7,6 +7,8 @@ abstract interface class IAttendanceRepository {
     required double latitude,
     required double longitude,
     required num accuracy,
+    required String attendanceMethod,
+    String? selfiePath,
   });
 
   Future<Either<Failure, AttendanceEntity>> clockOutEvent({

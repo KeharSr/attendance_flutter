@@ -15,12 +15,16 @@ class AttendanceRepositoryImpl implements IAttendanceRepository {
     required double latitude,
     required double longitude,
     required num accuracy,
+    required String attendanceMethod,
+    String? selfiePath,
   }) async {
     try {
       final result = await _attendanceDataSource.clockIn(
         latitude: latitude,
         longitude: longitude,
         accuracy: accuracy,
+        attendanceMethod: attendanceMethod,
+        selfiePath: selfiePath,
       );
 
       final resultToEntity = result.toEntity();
