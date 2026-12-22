@@ -224,7 +224,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
     FocusScope.of(context).unfocus();
     ref
         .read(authViewModelProvider.notifier)
-        .loginUser(
+         .loginUser(
           phone: _phoneController.text.trim(),
           password: _passwordController.text,
         );

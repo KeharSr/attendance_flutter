@@ -52,7 +52,9 @@ class _DashboardHomeViewState extends ConsumerState<DashboardHomeView> {
   Widget build(BuildContext context) {
     final attendance = ref.watch(attendanceViewModelProvider);
     final now = ref.watch(currentTimeProvider).value ?? DateTime.now();
-    final name = ref.read(appSharedPrefsProvider).getUserName()?.trim();
+    final name = ref.watch(
+      authViewModelProvider.select((auth) => auth.user?.name.trim()),
+    );
     ref.listen(currentTimeProvider, (previous, next) {
       final before = previous?.value;
       final after = next.value;

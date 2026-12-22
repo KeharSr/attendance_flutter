@@ -13,6 +13,8 @@ AuthApiModel _$AuthApiModelFromJson(Map<String, dynamic> json) => AuthApiModel(
   password: json['password'] as String? ?? '',
   role: json['role'] as String?,
   organizationId: json['organization_id'] as String?,
+  email: json['email'] as String?,
+  organizationName: json['organization_name'] as String?,
 );
 
 Map<String, dynamic> _$AuthApiModelToJson(AuthApiModel instance) =>

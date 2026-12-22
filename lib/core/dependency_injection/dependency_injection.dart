@@ -3,6 +3,7 @@ import 'package:attendance_flutter/core/service/token_storage/secure_token_local
 import 'package:attendance_flutter/features/auth/data/data_source/biometric_local_data_source.dart';
 import 'package:attendance_flutter/features/auth/data/data_source/auth_session_local_data_source.dart';
 import 'package:attendance_flutter/features/auth/domain/usecase/biometric_usecases.dart';
+import 'package:attendance_flutter/features/auth/domain/usecase/get_current_user_usecase.dart';
 import 'package:attendance_flutter/features/auth/domain/usecase/get_profile_picture_usecase.dart';
 import 'package:attendance_flutter/features/auth/domain/usecase/logout_user_usecase.dart';
 import 'package:attendance_flutter/features/auth/domain/usecase/reset_password_usecase.dart';
@@ -175,6 +176,12 @@ final deleteCitizenshipPhotoUsecaseProvider =
         authRepository: ref.read(authRepositoryImplProvider),
       );
     });
+
+final getCurrentUserUsecaseProvider = Provider<GetCurrentUserUsecase>((ref) {
+  return GetCurrentUserUsecase(
+    authRepository: ref.read(authRepositoryImplProvider),
+  );
+});
 
 final getResumableUserUsecaseProvider = Provider(
   (ref) => GetResumableUserUsecase(ref.read(authRepositoryImplProvider)),

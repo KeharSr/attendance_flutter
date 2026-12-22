@@ -34,7 +34,23 @@ class AttendanceViewModel extends Notifier<AttendanceState> {
 
     try {
       final clockInUseCase = ref.read(clockInUseCaseProvider);
-      final role = ref.read(authViewModelProvider).user?.role;
+      // The role decides whether a selfie is needed, so never guess it: if the
+      // server's profile has not arrived yet, load it before clocking in.
+      final role =
+          ref.read(authViewModelProvider).user?.role ??
+          (await ref
+                  .read(authViewModelProvider.notifier)
+                  .loadCurrentUser())
+              ?.role;
+      if (!ref.mounted) return;
+      if (role == null) {
+        state = state.copyWith(
+          isLoading: false,
+          errorMessage:
+              'Unable to load your profile. Check your connection and try again.',
+        );
+        return;
+      }
       final needsSelfie = role == 'sales';
       String? selfiePath;
       if (needsSelfie) {

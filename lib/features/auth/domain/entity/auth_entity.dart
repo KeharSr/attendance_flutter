@@ -7,6 +7,8 @@ class AuthEntity extends Equatable {
   final String password;
   final String? role;
   final String? organizationId;
+  final String? email;
+  final String? organizationName;
 
   const AuthEntity({
     required this.id,
@@ -15,8 +17,18 @@ class AuthEntity extends Equatable {
     required this.password,
     required this.role,
     this.organizationId,
+    this.email,
+    this.organizationName,
   });
 
   @override
-  List<Object?> get props => [id, name, phone, role, organizationId];
+  List<Object?> get props => [
+    id,
+    name,
+    phone,
+    role,
+    organizationId,
+    email,
+    organizationName,
+  ];
 }

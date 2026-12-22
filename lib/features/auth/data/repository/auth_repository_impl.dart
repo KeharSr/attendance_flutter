@@ -81,6 +81,26 @@ class AuthRepositoryImpl implements IAuthRepository {
   }
 
   @override
+  Future<Either<Failure, AuthEntity>> getCurrentUser() async {
+    try {
+      final user = (await _authDataSource.getCurrentUser()).toEntity();
+      // Keep the saved session in step with the server (name, phone, org).
+      await _session.saveUser(user);
+      return Right(user);
+    } on ApiException catch (error) {
+      return Left(
+        ServerFailure(message: error.message, statusCode: error.statusCode),
+      );
+    } catch (_) {
+      return const Left(
+        ServerFailure(
+          message: 'Unable to load your profile. Check your connection and try again.',
+        ),
+      );
+    }
+  }
+
+  @override
   Future<Either<Failure, AuthEntity?>> getResumableUser() async {
     try {
       final user = _session.getSavedUser();

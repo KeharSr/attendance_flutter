@@ -11,6 +11,7 @@ class ApiEndpoints {
   static const String loginUser = "$baseUrl/users/loginUser";
   static const String refreshToken = "$baseUrl/users/refreshToken";
   static const String logout = "$baseUrl/users/logout";
+  static const String me = "$baseUrl/users/me";
 
   static const String registerDevice = '$baseUrl/notifications/register';
   static const String unregisterDevice = '$baseUrl/notifications/unregister';

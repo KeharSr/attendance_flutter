@@ -18,6 +18,7 @@ class AuthViewModel extends Notifier<AuthState> {
   int _biometricOperation = 0;
   int _statusRequest = 0;
   int _photoRequest = 0;
+  int _profileRequest = 0;
   int _citizenshipSession = 0;
   bool _isCitizenshipOpen = false;
   bool _isPickingCitizenship = false;
@@ -81,6 +82,8 @@ class AuthViewModel extends Notifier<AuthState> {
     );
     _biometricOperation++;
     _statusRequest++;
+    // A profile still loading for the previous session must not land here.
+    _profileRequest++;
     final result = await ref
         .read(loginUserUseCaseProvider)
         .call(LoginParams(phone: phone, password: password));
@@ -115,8 +118,27 @@ class AuthViewModel extends Notifier<AuthState> {
     }
     final user = result.fold((_) => null, (user) => user);
     if (user == null) return;
+    // The saved session only proves who is signed in; it has no role. The
+    // profile comes from the server, without holding up the splash.
     state = state.copyWith(user: user);
     ref.read(authSessionProvider.notifier).markLoggedIn();
+    unawaited(loadCurrentUser());
+  }
+
+  /// Replaces the user with the server's profile (role, name, organization).
+  /// Returns null if it could not be loaded or the session changed meanwhile.
+  Future<AuthEntity?> loadCurrentUser() async {
+    final request = ++_profileRequest;
+    final result = await ref.read(getCurrentUserUsecaseProvider).call();
+    if (!ref.mounted ||
+        request != _profileRequest ||
+        !ref.read(authSessionProvider)) {
+      return null;
+    }
+    return result.fold((_) => null, (user) {
+      state = state.copyWith(user: user);
+      return user;
+    });
   }
 
   Future<void> logoutUser() => _logout();
@@ -257,6 +279,7 @@ class AuthViewModel extends Notifier<AuthState> {
           successMessage: 'Login successful',
         );
         ref.read(authSessionProvider.notifier).markLoggedIn();
+        unawaited(loadCurrentUser());
       },
     );
   }
@@ -472,6 +495,7 @@ class AuthViewModel extends Notifier<AuthState> {
 
   void _completeLogout(String message) {
     _photoRequest++;
+    _profileRequest++;
     _citizenshipSession++;
     _deleteCitizenshipPhoto(state.citizenshipPath);
     state = AuthState.initial().copyWith(logoutMessage: message);

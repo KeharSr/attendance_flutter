@@ -12,6 +12,9 @@ abstract class IAuthRepository {
   });
   Future<Either<Failure, String>> logoutUser();
 
+  /// The signed-in employee as the server knows them now, role included.
+  Future<Either<Failure, AuthEntity>> getCurrentUser();
+
   Future<Either<Failure, AuthEntity?>> getResumableUser();
   Future<Either<Failure, Unit>> clearExpiredSession();
   Future<Either<Failure, BiometricStatus>> getBiometricStatus();

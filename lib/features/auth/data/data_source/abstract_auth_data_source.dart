@@ -8,6 +8,9 @@ abstract class IAuthDataSource {
     required String password,
   });
   Future<String> logoutUser();
+
+  /// The signed-in employee's profile, read from the server with the token.
+  Future<AuthApiModel> getCurrentUser();
   Future<bool> restoreSavedSession();
   Future<void> clearSavedSession();
   Future<bool> resetPassword({

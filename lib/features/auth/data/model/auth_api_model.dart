@@ -15,6 +15,12 @@ class AuthApiModel {
   @JsonKey(name: 'organization_id')
   final String? organizationId;
 
+  // Read-only profile fields from /users/me; never sent when creating a user.
+  @JsonKey(includeToJson: false)
+  final String? email;
+  @JsonKey(name: 'organization_name', includeToJson: false)
+  final String? organizationName;
+
   AuthApiModel({
     required this.id,
     required this.name,
@@ -22,6 +28,8 @@ class AuthApiModel {
     required this.password,
     required this.role,
     this.organizationId,
+    this.email,
+    this.organizationName,
   });
 
   static String? _idFromJson(Object? value) => value?.toString();
@@ -42,6 +50,8 @@ class AuthApiModel {
       password: entity.password,
       role: entity.role ?? "employee",
       organizationId: entity.organizationId,
+      email: entity.email,
+      organizationName: entity.organizationName,
     );
   }
 
@@ -54,6 +64,8 @@ class AuthApiModel {
       password: password,
       role: role,
       organizationId: organizationId,
+      email: email,
+      organizationName: organizationName,
     );
   }
 }

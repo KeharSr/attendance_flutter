@@ -90,6 +90,28 @@ class AuthDataSource implements IAuthDataSource {
   }
 
   @override
+  Future<AuthApiModel> getCurrentUser() async {
+    final response = await _apiClient.get<Map<String, dynamic>>(
+      ApiEndpoints.me,
+    );
+    final data = response.data?['data'];
+    if (data is! Map<String, dynamic>) {
+      throw ApiException(
+        message: 'Invalid profile response.',
+        statusCode: response.statusCode,
+      );
+    }
+    final user = AuthApiModel.fromJson(data);
+    if (user.id == null || user.id!.trim().isEmpty) {
+      throw ApiException(
+        message: 'The profile response is missing the employee ID.',
+        statusCode: response.statusCode,
+      );
+    }
+    return user;
+  }
+
+  @override
   Future<void> clearSavedSession() => _apiClient.clearTokens();
 
   @override

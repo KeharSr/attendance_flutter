@@ -42,6 +42,7 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         _viewModel.loadBiometricStatus();
+        _viewModel.loadCurrentUser();
         _viewModel.loadProfilePicture();
         _viewModel.openCitizenship();
       }
@@ -111,7 +112,6 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
   // ---------------------------------------------------------------- build --
   @override
   Widget build(BuildContext context) {
-    final prefs = ref.watch(appSharedPrefsProvider);
     final auth = ref.watch(authViewModelProvider);
     ref.listen(authViewModelProvider, (previous, next) {
       if (next.errorMessage != null &&
@@ -126,9 +126,12 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
       }
     });
 
-    final savedName = prefs.getUserName()?.trim() ?? '';
-    final name = savedName.isEmpty ? 'Employee' : savedName;
-    final phone = prefs.getUserPhone()?.trim();
+    final user = auth.user;
+    final userName = user?.name.trim() ?? '';
+    final name = userName.isEmpty ? 'Employee' : userName;
+    final phone = user?.phone.trim();
+    final email = user?.email?.trim();
+    final workplace = user?.organizationName?.trim();
     final photoPath = auth.profilePhotoPath;
     final photoUrl = auth.profilePhotoUrl;
     final ImageProvider? photo =
@@ -224,9 +227,13 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
                           ? 'Not provided'
                           : phone,
                     ),
-                    const RequestDetailRow(
+                    if (email != null && email.isNotEmpty)
+                      RequestDetailRow(label: 'Email', value: email),
+                    RequestDetailRow(
                       label: 'Workplace',
-                      value: 'GBN Store',
+                      value: workplace == null || workplace.isEmpty
+                          ? 'GBN Store'
+                          : workplace,
                     ),
                   ],
                 ),
