@@ -29,12 +29,38 @@ class StubAttendanceRepository implements IAttendanceRepository {
     return onFetch == null ? result : await onFetch!();
   }
 
+  Either<Failure, AttendanceEntity>? lateReasonResult;
+  final lateReasons = <String>[];
+
+  @override
+  Future<Either<Failure, AttendanceEntity>> submitLateReason({
+    required String reason,
+  }) async {
+    lateReasons.add(reason);
+    return lateReasonResult!;
+  }
+
+  Either<Failure, AttendanceEntity>? clockInResult;
+  int clockIns = 0;
+  final clockInReasons = <String?>[];
+  bool requiresLateReason = false;
+
   @override
   Future<Either<Failure, AttendanceEntity>> clockInEvent({
     required double latitude,
     required double longitude,
     required num accuracy,
-  }) => throw UnimplementedError();
+    String? lateReason,
+  }) async {
+    clockInReasons.add(lateReason);
+    if (requiresLateReason && lateReason == null) {
+      return const Left(
+        LateReasonRequiredFailure(message: 'Add a reason', lateMinutes: 25),
+      );
+    }
+    clockIns++;
+    return clockInResult ?? (throw UnimplementedError());
+  }
 
   @override
   Future<Either<Failure, AttendanceEntity>> clockOutEvent({

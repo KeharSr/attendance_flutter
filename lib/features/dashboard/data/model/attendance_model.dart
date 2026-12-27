@@ -9,12 +9,19 @@ class AttendanceModel {
   final String checkIn;
   final String? checkOut;
   final String workDate;
-  final double checkInLatitude;
-  final double checkInLongitude;
-  final num checkInAccuracyM;
+
+  /// Null when an approved correction created the record.
+  final double? checkInLatitude;
+  final double? checkInLongitude;
+  final num? checkInAccuracyM;
   final double? checkOutLatitude;
   final double? checkoutLongitude;
   final double? checkoutAccuracyM;
+  @JsonKey(defaultValue: false)
+  final bool autoClockedOut;
+  @JsonKey(defaultValue: 0)
+  final int lateMinutes;
+  final String? lateReason;
 
   const AttendanceModel({
     required this.id,
@@ -22,12 +29,15 @@ class AttendanceModel {
     required this.checkIn,
     this.checkOut,
     required this.workDate,
-    required this.checkInLatitude,
-    required this.checkInLongitude,
-    required this.checkInAccuracyM,
+    this.checkInLatitude,
+    this.checkInLongitude,
+    this.checkInAccuracyM,
     this.checkOutLatitude,
     this.checkoutLongitude,
     this.checkoutAccuracyM,
+    this.autoClockedOut = false,
+    this.lateMinutes = 0,
+    this.lateReason,
   });
 
   factory AttendanceModel.fromJson(Map<String, dynamic> json) =>
@@ -48,6 +58,9 @@ class AttendanceModel {
       checkoutLongitude: checkoutLongitude,
       checkout: checkOut,
       checkoutOutAccuracyM: checkoutAccuracyM,
+      autoClockedOut: autoClockedOut,
+      lateMinutes: lateMinutes,
+      lateReason: lateReason,
     );
   }
 }

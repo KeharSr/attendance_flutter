@@ -23,6 +23,7 @@ import 'package:attendance_flutter/features/dashboard/data/data_source/attendanc
 import 'package:attendance_flutter/features/dashboard/data/repository/attendance_repository_impl.dart';
 import 'package:attendance_flutter/features/dashboard/domain/usecase/clockin_usecase.dart';
 import 'package:attendance_flutter/features/dashboard/domain/usecase/clockout_usecase.dart';
+import 'package:attendance_flutter/features/dashboard/domain/usecase/submit_late_reason_usecase.dart';
 import 'package:attendance_flutter/features/dashboard/domain/usecase/today_attendance_usecase.dart';
 import 'package:attendance_flutter/features/dashboard/domain/usecase/attendance_history_usecase.dart';
 import 'package:attendance_flutter/features/dashboard/presentation/view_model/state/attendance_state.dart';
@@ -54,6 +55,11 @@ import 'package:attendance_flutter/features/holiday/domain/repository/holiday_re
 import 'package:attendance_flutter/features/holiday/domain/usecase/get_holidays_usecase.dart';
 import 'package:attendance_flutter/features/holiday/presentation/view_model/state/holiday_state.dart';
 import 'package:attendance_flutter/features/holiday/presentation/view_model/view_model/holiday_view_model.dart';
+import 'package:attendance_flutter/features/shifts/data/data_source/shifts_data_source.dart';
+import 'package:attendance_flutter/features/shifts/data/repository/shifts_repository_impl.dart';
+import 'package:attendance_flutter/features/shifts/domain/usecase/get_user_shift_usecase.dart';
+import 'package:attendance_flutter/features/shifts/presentation/state/shifts_state.dart';
+import 'package:attendance_flutter/features/shifts/presentation/view_model/shifts_view_model.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:local_auth/local_auth.dart';
@@ -219,6 +225,12 @@ final todayAttendanceUsecaseProvider = Provider(
   ),
 );
 
+final submitLateReasonUsecaseProvider = Provider(
+  (ref) => SubmitLateReasonUsecase(
+    iAttendanceRepository: ref.read(attendanceRepositoyImplProvider),
+  ),
+);
+
 final attendanceHistoryUsecaseProvider = Provider(
   (ref) => AttendanceHistoryUsecase(
     repository: ref.read(attendanceRepositoyImplProvider),
@@ -366,6 +378,28 @@ final missingAttendanceViewModelProvider =
     NotifierProvider<MissingAttendanceViewModel, MissingAttendanceState>(() {
       return MissingAttendanceViewModel();
     });
+
+// ================================= Shifts Provider =================================
+
+final shiftsDataSourceProvider = Provider<ShiftsDataSource>((ref) {
+  return ShiftsDataSource(apiClient: ref.read(apiClientProvider));
+});
+
+final shiftsRepositoryProvider = Provider<ShiftsRepositoryImpl>((ref) {
+  return ShiftsRepositoryImpl(
+    shiftsDataSource: ref.read(shiftsDataSourceProvider),
+  );
+});
+
+final getUserShiftUsecaseProvider = Provider<GetUserShiftUsecase>((ref) {
+  return GetUserShiftUsecase(
+    iShiftRepository: ref.read(shiftsRepositoryProvider),
+  );
+});
+
+final shiftsViewModelProvider = NotifierProvider<ShiftsViewModel, ShiftsState>(
+  ShiftsViewModel.new,
+);
 
 final tokenLocalDataSourceProvider = Provider<TokenLocalDataSource>(
   (ref) => SecureTokenLocalDataSource(),

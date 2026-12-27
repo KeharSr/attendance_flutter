@@ -76,12 +76,12 @@ jobs:
           name: app-release
           path: build/app/outputs/bundle/release/app-release.aab
 
-      # 8. Upload to Google Play
-      - name: Deploy to Google Play Console
-        uses: r0adkll/upload-google-play@v1
-        with:
-          serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
-          packageName: com.gbnstore.hrms
-          releaseFiles: build/app/outputs/bundle/release/app-release.aab
-          tracks: production
-          status: completed
+      # # 8. Upload to Google Play
+      # - name: Deploy to Google Play Console
+      #   uses: r0adkll/upload-google-play@v1
+      #   with:
+      #     serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+      #     packageName: com.gbnstore.hrms
+      #     releaseFiles: build/app/outputs/bundle/release/app-release.aab
+      #     tracks: production
+      #     status: completed

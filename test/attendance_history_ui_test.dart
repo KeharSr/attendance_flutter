@@ -14,25 +14,23 @@ import 'package:intl/intl.dart';
 
 import 'helpers/attendance_repository_stub.dart';
 
-AttendanceEntity record(DateTime date, {bool complete = true}) =>
-    AttendanceEntity(
-      id: 'record-${date.day}',
-      userId: 'user-1',
-      checkIn: DateTime(
-        date.year,
-        date.month,
-        date.day,
-        9,
-        15,
-      ).toIso8601String(),
-      checkout: complete
-          ? DateTime(date.year, date.month, date.day, 17, 45).toIso8601String()
-          : null,
-      workDate: DateFormat('yyyy-MM-dd').format(date),
-      checkInLatitude: 27.7,
-      checkInLongitude: 85.3,
-      checkInAccuracyM: 5,
-    );
+AttendanceEntity record(
+  DateTime date, {
+  bool complete = true,
+  bool auto = false,
+}) => AttendanceEntity(
+  id: 'record-${date.day}',
+  userId: 'user-1',
+  checkIn: DateTime(date.year, date.month, date.day, 9, 15).toIso8601String(),
+  checkout: complete
+      ? DateTime(date.year, date.month, date.day, 17, 45).toIso8601String()
+      : null,
+  workDate: DateFormat('yyyy-MM-dd').format(date),
+  checkInLatitude: 27.7,
+  checkInLongitude: 85.3,
+  checkInAccuracyM: 5,
+  autoClockedOut: auto,
+);
 
 void main() {
   Widget app(StubAttendanceRepository repo, {double scale = 1}) =>
@@ -103,6 +101,26 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('marks automatic clock-outs and explains them', (tester) async {
+    final repo = StubAttendanceRepository();
+    var auto = true;
+    repo.onHistory = (start, _) async => Right([
+      record(DateTime(start.year, start.month, 2), auto: auto),
+      record(DateTime(start.year, start.month, 3)),
+    ]);
+    await tester.pumpWidget(app(repo));
+    await tester.pumpAndSettle();
+    expect(find.text('5:45 PM  Auto'), findsOneWidget);
+    expect(find.text('5:45 PM'), findsOneWidget);
+    expect(find.textContaining("You didn't clock out"), findsOneWidget);
+    // An approved correction removes the mark on the server.
+    auto = false;
+    await tester.tap(find.byTooltip('Previous month'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Auto'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('loading, retry, empty response, and pull-to-refresh', (
     tester,
   ) async {
@@ -121,6 +139,11 @@ void main() {
     await tester.tap(find.text('Try again'));
     await tester.pumpAndSettle();
     expect(find.text('No records found'), findsOneWidget);
+    expect(find.byType(Image), findsOneWidget);
+    await tester.ensureVisible(find.text('Try again'));
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
+    expect(repo.historyRanges.length, 3);
     repo.onHistory = (_, _) async =>
         const Left(ServerFailure(message: 'Refresh failed'));
     final refresh = tester
@@ -129,7 +152,7 @@ void main() {
     await tester.pumpAndSettle();
     await refresh;
     expect(find.text('Refresh failed'), findsOneWidget);
-    expect(repo.historyRanges.length, 3);
+    expect(repo.historyRanges.length, 4);
     expect(tester.takeException(), isNull);
   });
 

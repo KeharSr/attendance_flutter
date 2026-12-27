@@ -29,6 +29,29 @@ void main() {
           'check_in_latitude': 27.7,
           'check_in_longitude': 85.3,
           'check_in_accuracy_m': 5,
+          'auto_clocked_out': true,
+          'late_minutes': 25,
+          'late_reason': 'Heavy traffic',
+        },
+        {
+          'id': 'attendance-2',
+          'user_id': 'user-1',
+          'check_in': '2026-10-03T09:00:00',
+          'work_date': '2026-10-03',
+          'check_in_latitude': 27.7,
+          'check_in_longitude': 85.3,
+          'check_in_accuracy_m': 5,
+        },
+        // Created by an approved missing attendance request: no location.
+        {
+          'id': 'attendance-3',
+          'user_id': 'user-1',
+          'check_in': '2026-10-04T09:00:00',
+          'check_out': '2026-10-04T17:00:00',
+          'work_date': '2026-10-04',
+          'check_in_latitude': null,
+          'check_in_longitude': null,
+          'check_in_accuracy_m': null,
         },
       ];
       var fail = false;
@@ -67,8 +90,17 @@ void main() {
       );
       final result = await usecase(DateTime(2026, 10, 18));
       final records = result.getOrElse(() => []);
-      expect(records.single.id, 'attendance-1');
-      expect(records.single.checkout, '2026-10-02T17:30:00');
+      expect(records.first.id, 'attendance-1');
+      expect(records.first.checkout, '2026-10-02T17:30:00');
+      expect(records.first.autoClockedOut, isTrue);
+      // Servers without the field must keep working.
+      expect(records.first.lateMinutes, 25);
+      expect(records.first.lateReason, 'Heavy traffic');
+      expect(records[1].autoClockedOut, isFalse);
+      expect(records[1].lateMinutes, 0);
+      expect(records.length, 3);
+      expect(records.last.id, 'attendance-3');
+      expect(records.last.checkInLatitude, isNull);
       payload = [];
       final empty = await usecase(DateTime(2026, 10));
       expect(empty.isRight(), isTrue);
@@ -148,6 +180,26 @@ void main() {
       now: DateTime(2026, 10, 2),
     );
     expect(invalid.status, AttendanceHistoryStatus.missing);
+  });
+
+  test('sorts by work date then clock-in time in both directions', () {
+    AttendanceHistoryRecord at(String workDate, String start) =>
+        AttendanceHistoryRecord(
+          session(workDate: workDate, start: start),
+          now: DateTime(2026, 10, 5),
+        );
+    // As text, the 10:00 entry would wrongly sort before the 09:00 one.
+    final early = at('2026-10-02', '2026-10-02T09:00:00');
+    final late = at('2026-10-02', '2026-10-02 10:00:00');
+    final next = at('2026-10-03', '2026-10-03T08:00:00');
+    final unreadable = at('invalid', '2026-10-04T08:00:00');
+    List<AttendanceHistoryRecord> sorted({required bool latestFirst}) =>
+        [late, unreadable, next, early]..sort(
+          (a, b) =>
+              AttendanceHistoryRecord.compare(a, b, latestFirst: latestFirst),
+        );
+    expect(sorted(latestFirst: true), [next, late, early, unreadable]);
+    expect(sorted(latestFirst: false), [early, late, next, unreadable]);
   });
 
   test('work date retains its calendar day without a timezone conversion', () {

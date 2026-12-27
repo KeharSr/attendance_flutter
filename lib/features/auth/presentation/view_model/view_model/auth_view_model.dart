@@ -481,6 +481,7 @@ class AuthViewModel extends Notifier<AuthState> {
     ref.invalidate(overtimeViewModelProvider);
     ref.invalidate(missingAttendanceViewModelProvider);
     ref.invalidate(holidayViewModelProvider);
+    ref.invalidate(shiftsViewModelProvider);
     ref.invalidate(dashboardNavigationProvider);
   }
 }

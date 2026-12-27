@@ -4,6 +4,7 @@ import 'app_card.dart';
 import 'app_theme.dart';
 import 'app_top_bar.dart';
 import 'compact_request_card.dart';
+import 'empty_widget.dart';
 
 class CleanRequestDetail extends StatelessWidget {
   const CleanRequestDetail({
@@ -50,7 +51,7 @@ class CleanRequestDetail extends StatelessWidget {
       backgroundColor: AppColors.background,
       appBar: AppTopBar(title: title, automaticallyImplyLeading: true),
       body: !found
-          ? const Center(child: Text('Request not found.'))
+          ? const EmptyWidget(message: 'Request not found.')
           : SafeArea(
               top: false,
               child: SingleChildScrollView(

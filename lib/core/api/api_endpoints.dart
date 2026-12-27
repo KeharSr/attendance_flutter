@@ -2,7 +2,7 @@ class ApiEndpoints {
   ApiEndpoints._();
 
   static const String baseUrl = 'https://api.hrms.gadgetbyte.com.np/api/v1';
-  // static const String baseUrl = 'http://10.0.2.2:5000/api/v1';
+  // static const String baseUrl = 'http://10.0.2.2:5001/api/v1';
 
   static const String createUser = "$baseUrl/users/createUser";
   static const String resetPassword = "$baseUrl/users/resetPassword";
@@ -22,6 +22,7 @@ class ApiEndpoints {
   static const String clockOut = "$baseUrl/attendance/clockout";
   static const String todayAttendance = "$baseUrl/attendance/today";
   static const String attendanceHistory = "$baseUrl/attendance/history";
+  static const String lateReason = "$baseUrl/attendance/late-reason";
 
   // ===============================holidays routes=====================
   static String holidays(String organizationId) =>
@@ -56,4 +57,7 @@ class ApiEndpoints {
       "$baseUrl/missing-attendance/request/$requestId";
   static String deleteMissingAttendance(String requestId) =>
       "$baseUrl/missing-attendance/request/$requestId";
+
+  // =======================Shifts routes========================
+  static const String getMyShifts = "$baseUrl/shifts/me";
 }

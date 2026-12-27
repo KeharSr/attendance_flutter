@@ -65,10 +65,10 @@ class ApiClient {
     if (kDebugMode) {
       _dio.interceptors.add(
         PrettyDioLogger(
-          requestHeader: false,
-          requestBody: false,
-          responseBody: false,
-          responseHeader: false,
+          requestHeader: true,
+          requestBody: true,
+          responseBody: true,
+          responseHeader: true,
           error: true,
           compact: true,
           maxWidth: 90,
@@ -128,7 +128,7 @@ class ApiClient {
 
   Future<Response<T>> postMultipart<T>(
     String path, {
-    required Map<String, dynamic> fields, 
+    required Map<String, dynamic> fields,
     Map<String, Object?>? queryParameters,
     CancelToken? cancelToken,
     ProgressCallback? onSendProgress,

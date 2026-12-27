@@ -6,26 +6,41 @@ class AttendanceEntity extends Equatable {
   final String checkIn;
   final String? checkout;
   final String workDate;
-  final double checkInLatitude;
-  final double checkInLongitude;
-  final num checkInAccuracyM;
+
+  /// Null when an approved correction created the record.
+  final double? checkInLatitude;
+  final double? checkInLongitude;
+  final num? checkInAccuracyM;
   final double? checkoutLatitude;
   final double? checkoutLongitude;
   final double? checkoutOutAccuracyM;
+
+  /// True when the system clocked the user out at their shift end time.
+  final bool autoClockedOut;
+
+  /// Minutes after the shift start, or 0 when on time.
+  final int lateMinutes;
+  final String? lateReason;
 
   const AttendanceEntity({
     required this.id,
     required this.userId,
     required this.checkIn,
     this.checkout,
-    required this.checkInLatitude,
-    required this.checkInLongitude,
-    required this.checkInAccuracyM,
+    this.checkInLatitude,
+    this.checkInLongitude,
+    this.checkInAccuracyM,
     required this.workDate,
     this.checkoutLatitude,
     this.checkoutLongitude,
     this.checkoutOutAccuracyM,
+    this.autoClockedOut = false,
+    this.lateMinutes = 0,
+    this.lateReason,
   });
+
+  bool get needsLateReason =>
+      lateMinutes > 0 && (lateReason?.trim().isEmpty ?? true);
 
   /// Work dates are calendar dates; do not shift them into another timezone.
   bool isForDate(DateTime date) {
@@ -48,5 +63,8 @@ class AttendanceEntity extends Equatable {
     checkInAccuracyM,
     workDate,
     checkoutLatitude,
+    autoClockedOut,
+    lateMinutes,
+    lateReason,
   ];
 }

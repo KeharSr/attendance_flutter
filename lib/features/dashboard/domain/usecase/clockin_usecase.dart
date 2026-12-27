@@ -9,14 +9,16 @@ class ClockInParams extends Equatable {
   final double latitude;
   final double longitude;
   final num accuracy;
+  final String? lateReason;
 
   const ClockInParams({
     required this.latitude,
     required this.longitude,
     required this.accuracy,
+    this.lateReason,
   });
   @override
-  List<Object?> get props => [latitude, longitude, accuracy];
+  List<Object?> get props => [latitude, longitude, accuracy, lateReason];
 }
 
 class ClockinUsecase
@@ -31,6 +33,7 @@ class ClockinUsecase
       latitude: params.latitude,
       longitude: params.longitude,
       accuracy: params.accuracy,
+      lateReason: params.lateReason,
     );
   }
 }

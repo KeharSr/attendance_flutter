@@ -1,5 +1,6 @@
 import 'package:attendance_flutter/core/common/app_card.dart';
 import 'package:attendance_flutter/core/common/app_theme.dart';
+import 'package:attendance_flutter/core/common/empty_widget.dart';
 import 'package:attendance_flutter/core/common/styled_request_ui.dart';
 import 'package:attendance_flutter/core/dependency_injection/dependency_injection.dart';
 import 'package:attendance_flutter/features/holiday/domain/entity/holiday_entity.dart';
@@ -51,7 +52,7 @@ class _HolidaySectionState extends ConsumerState<HolidaySection> {
           ),
           const SizedBox(height: 12),
         ],
-        if (state.errorMessage != null) ...[
+        if (state.errorMessage != null && state.holidays.isNotEmpty) ...[
           Text(state.errorMessage!, style: AppText.caption),
           Align(
             alignment: Alignment.centerLeft,
@@ -136,14 +137,19 @@ class _HolidaySectionState extends ConsumerState<HolidaySection> {
         ),
         const SizedBox(height: 24),
         AppSectionTitle(DateFormat('EEEE, d MMMM').format(_selectedDate)),
-        if (selectedHolidays.isEmpty)
+        if (state.holidays.isEmpty && !state.isLoading)
+          EmptyWidget(
+            message: state.errorMessage == null
+                ? 'No holidays have been announced yet.'
+                : 'Unable to load holidays',
+            description: state.errorMessage,
+            onRetry: () =>
+                ref.read(holidayViewModelProvider.notifier).getHolidays(),
+          )
+        else if (selectedHolidays.isEmpty)
           Text(
             state.isLoading
                 ? 'Loading holidays...'
-                : state.errorMessage != null
-                ? 'Holiday details are unavailable.'
-                : state.holidays.isEmpty
-                ? 'No holidays have been announced yet.'
                 : 'No holidays on this date.',
             style: AppText.caption,
           )
