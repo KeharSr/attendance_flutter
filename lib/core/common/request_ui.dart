@@ -43,6 +43,7 @@ class RequestHistoryList extends StatelessWidget {
             child: EmptyWidget(
               message: emptyText,
               description: 'Requests you submit will show up here.',
+              onRetry: onRefresh,
             ),
           ),
         ],
@@ -99,7 +100,13 @@ class RequestHistoryList extends StatelessWidget {
           padding: EdgeInsets.symmetric(vertical: 24),
           child: Center(child: AppLoadingIndicator(size: 24)),
         ),
-      if (error != null)
+      if (error != null && count == 0)
+        EmptyWidget(
+          message: 'Unable to load history',
+          description: error,
+          onRetry: loading ? null : onRefresh,
+        )
+      else if (error != null)
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: AppCard(

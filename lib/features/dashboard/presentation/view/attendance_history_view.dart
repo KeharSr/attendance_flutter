@@ -7,6 +7,7 @@ import 'package:attendance_flutter/core/common/app_card.dart';
 import 'package:attendance_flutter/core/common/app_theme.dart';
 import 'package:attendance_flutter/core/common/app_top_bar.dart';
 import 'package:attendance_flutter/core/common/date_time_utils.dart';
+import 'package:attendance_flutter/core/common/empty_widget.dart';
 import 'package:attendance_flutter/core/error/failure.dart';
 
 import '../view_model/state/attendance_history_record.dart';
@@ -117,20 +118,13 @@ class _AttendanceHistoryViewState extends ConsumerState<AttendanceHistoryView> {
                     AttendanceHistoryRecord(record, now: DateTime.now()),
               )
               .toList();
-    records.sort((a, b) {
-      final dateOrder = (a.date ?? DateTime(1)).compareTo(
-        b.date ?? DateTime(1),
-      );
-      return dateOrder != 0
-          ? dateOrder
-          : a.attendance.checkIn.compareTo(b.attendance.checkIn);
-    });
-    final filtered = records.where(
-      (day) => _filter == null || day.status == _filter,
+    records.sort(
+      (a, b) =>
+          AttendanceHistoryRecord.compare(a, b, latestFirst: _latestFirst),
     );
-    final visible = _latestFirst
-        ? filtered.toList().reversed.toList()
-        : filtered.toList();
+    final visible = records
+        .where((day) => _filter == null || day.status == _filter)
+        .toList();
     final currentMonth =
         _month.year == _today.year && _month.month == _today.month;
 
@@ -302,55 +296,26 @@ class _AttendanceHistoryViewState extends ConsumerState<AttendanceHistoryView> {
                     )
                   else if (history.hasError)
                     AppCard(
-                      child: Column(
-                        children: [
-                          const Icon(
-                            LucideIcons.wifiOff,
-                            color: AppColors.muted,
-                            size: 32,
-                          ),
-                          const SizedBox(height: 12),
-                          const Text(
-                            'Unable to load attendance history',
-                            textAlign: TextAlign.center,
-                            style: AppText.heading,
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            history.error is Failure
-                                ? (history.error as Failure).message
-                                : 'Please try again.',
-                            textAlign: TextAlign.center,
-                            style: AppText.caption,
-                          ),
-                          TextButton(
-                            onPressed: () => ref.invalidate(
-                              attendanceHistoryProvider(_month),
-                            ),
-                            child: const Text('Try again'),
-                          ),
-                        ],
+                      child: EmptyWidget(
+                        message: 'Unable to load attendance history',
+                        description: history.error is Failure
+                            ? (history.error as Failure).message
+                            : 'Please try again.',
+                        onRetry: () =>
+                            ref.invalidate(attendanceHistoryProvider(_month)),
                       ),
                     )
                   else if (visible.isEmpty)
                     AppCard(
                       child: Column(
                         children: [
-                          const Icon(
-                            LucideIcons.calendarDays,
-                            color: AppColors.muted,
-                            size: 32,
-                          ),
-                          const SizedBox(height: 12),
-                          const Text(
-                            'No records found',
-                            style: AppText.heading,
-                          ),
-                          const SizedBox(height: 6),
-                          const Text(
-                            'Try another month or attendance status.',
-                            textAlign: TextAlign.center,
-                            style: AppText.caption,
+                          EmptyWidget(
+                            message: 'No records found',
+                            description:
+                                'Try another month or attendance status.',
+                            onRetry: () => ref.invalidate(
+                              attendanceHistoryProvider(_month),
+                            ),
                           ),
                           if (_filter != null)
                             TextButton(

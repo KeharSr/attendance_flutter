@@ -150,6 +150,26 @@ void main() {
     expect(invalid.status, AttendanceHistoryStatus.missing);
   });
 
+  test('sorts by work date then clock-in time in both directions', () {
+    AttendanceHistoryRecord at(String workDate, String start) =>
+        AttendanceHistoryRecord(
+          session(workDate: workDate, start: start),
+          now: DateTime(2026, 10, 5),
+        );
+    // As text, the 10:00 entry would wrongly sort before the 09:00 one.
+    final early = at('2026-10-02', '2026-10-02T09:00:00');
+    final late = at('2026-10-02', '2026-10-02 10:00:00');
+    final next = at('2026-10-03', '2026-10-03T08:00:00');
+    final unreadable = at('invalid', '2026-10-04T08:00:00');
+    List<AttendanceHistoryRecord> sorted({required bool latestFirst}) =>
+        [late, unreadable, next, early]..sort(
+          (a, b) =>
+              AttendanceHistoryRecord.compare(a, b, latestFirst: latestFirst),
+        );
+    expect(sorted(latestFirst: true), [next, late, early, unreadable]);
+    expect(sorted(latestFirst: false), [early, late, next, unreadable]);
+  });
+
   test('work date retains its calendar day without a timezone conversion', () {
     final record = AttendanceHistoryRecord(
       session(workDate: '2026-10-02T00:00:00Z'),

@@ -28,6 +28,23 @@ class AttendanceHistoryRecord {
     return end.difference(start);
   }
 
+  /// Orders by work date, then clock-in time. Unreadable dates go last.
+  static int compare(
+    AttendanceHistoryRecord a,
+    AttendanceHistoryRecord b, {
+    required bool latestFirst,
+  }) {
+    int order(DateTime? first, DateTime? second) {
+      if (first == null || second == null) {
+        return (first == null ? 1 : 0) - (second == null ? 1 : 0);
+      }
+      return latestFirst ? second.compareTo(first) : first.compareTo(second);
+    }
+
+    final byDate = order(a.date, b.date);
+    return byDate != 0 ? byDate : order(a.checkIn, b.checkIn);
+  }
+
   AttendanceHistoryStatus get status {
     if (worked != null) return AttendanceHistoryStatus.present;
     if (checkIn != null && checkOut == null && date == today) {

@@ -121,6 +121,11 @@ void main() {
     await tester.tap(find.text('Try again'));
     await tester.pumpAndSettle();
     expect(find.text('No records found'), findsOneWidget);
+    expect(find.byType(Image), findsOneWidget);
+    await tester.ensureVisible(find.text('Try again'));
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
+    expect(repo.historyRanges.length, 3);
     repo.onHistory = (_, _) async =>
         const Left(ServerFailure(message: 'Refresh failed'));
     final refresh = tester
@@ -129,7 +134,7 @@ void main() {
     await tester.pumpAndSettle();
     await refresh;
     expect(find.text('Refresh failed'), findsOneWidget);
-    expect(repo.historyRanges.length, 3);
+    expect(repo.historyRanges.length, 4);
     expect(tester.takeException(), isNull);
   });
 

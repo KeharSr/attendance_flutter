@@ -5,6 +5,7 @@ import 'package:attendance_flutter/core/common/app_theme.dart';
 import 'package:attendance_flutter/features/dashboard/presentation/view_model/widgets/attendance_clock.dart';
 import 'package:attendance_flutter/core/common/app_snackbar.dart';
 import 'package:attendance_flutter/core/common/date_time_utils.dart';
+import 'package:attendance_flutter/core/common/empty_widget.dart';
 import 'package:attendance_flutter/core/dependency_injection/dependency_injection.dart';
 import 'package:attendance_flutter/features/dashboard/presentation/view_model/state/attendance_state.dart';
 import 'package:material_ui/material_ui.dart';
@@ -122,29 +123,38 @@ class _DashboardHomeViewState extends ConsumerState<DashboardHomeView> {
                 ),
                 const SizedBox(height: 20),
                 if (attendance.todayErrorMessage != null) ...[
-                  AppCard(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          "Unable to refresh today's attendance",
-                          style: AppText.heading,
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          attendance.todayErrorMessage!,
-                          style: AppText.caption,
-                        ),
-                        const SizedBox(height: 12),
-                        OutlinedButton(
-                          onPressed: attendance.isFetchingToday
-                              ? null
-                              : _refresh,
-                          child: const Text('Try again'),
-                        ),
-                      ],
+                  if (!attendance.hasLoadedToday)
+                    AppCard(
+                      child: EmptyWidget(
+                        message: "Unable to refresh today's attendance",
+                        description: attendance.todayErrorMessage,
+                        onRetry: attendance.isFetchingToday ? null : _refresh,
+                      ),
+                    )
+                  else
+                    AppCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            "Unable to refresh today's attendance",
+                            style: AppText.heading,
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            attendance.todayErrorMessage!,
+                            style: AppText.caption,
+                          ),
+                          const SizedBox(height: 12),
+                          OutlinedButton(
+                            onPressed: attendance.isFetchingToday
+                                ? null
+                                : _refresh,
+                            child: const Text('Try again'),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
                   const SizedBox(height: 12),
                 ],
                 AttendanceClock(

@@ -49,31 +49,19 @@ class _NotificationViewState extends ConsumerState<NotificationView> {
                   const CircularProgressIndicator.adaptive(),
                   'Loading notifications...',
                 ),
-                error: (_, _) => _status(
-                  const Icon(
-                    LucideIcons.circleAlert,
-                    color: AppColors.danger,
-                    size: 32,
-                  ),
-                  'Unable to load notifications',
-                  action: TextButton(
-                    onPressed: refresh,
-                    child: const Text('Try again'),
+                error: (_, _) => _empty(
+                  EmptyWidget(
+                    message: 'Unable to load notifications',
+                    onRetry: refresh,
                   ),
                 ),
                 data: (messages) => messages.isEmpty
-                    ? const CustomScrollView(
-                        physics: AlwaysScrollableScrollPhysics(),
-                        slivers: [
-                          SliverFillRemaining(
-                            hasScrollBody: false,
-                            child: EmptyWidget(
-                              icon: LucideIcons.bell,
-                              message: 'No notifications yet',
-                              description: 'Your received workplace updates will appear here.',
-                            ),
-                          ),
-                        ],
+                    ? _empty(
+                        EmptyWidget(
+                          message: 'No notifications yet',
+                          description: 'Your received workplace updates will appear here.',
+                          onRetry: refresh,
+                        ),
                       )
                     : ListView.separated(
                         physics: const AlwaysScrollableScrollPhysics(),
@@ -99,23 +87,18 @@ class _NotificationViewState extends ConsumerState<NotificationView> {
     );
   }
 
-  Widget _status(
-    Widget icon,
-    String title, {
-    String? description,
-    Widget? action,
-  }) => ListView(
+  Widget _empty(Widget child) => CustomScrollView(
+    physics: const AlwaysScrollableScrollPhysics(),
+    slivers: [SliverFillRemaining(hasScrollBody: false, child: child)],
+  );
+
+  Widget _status(Widget icon, String title) => ListView(
     physics: const AlwaysScrollableScrollPhysics(),
     padding: const EdgeInsets.fromLTRB(32, 100, 32, 32),
     children: [
       Center(child: icon),
       const SizedBox(height: 20),
       Text(title, textAlign: TextAlign.center, style: AppText.heading),
-      if (description != null) ...[
-        const SizedBox(height: 8),
-        Text(description, textAlign: TextAlign.center, style: AppText.caption),
-      ],
-      if (action != null) Center(child: action),
     ],
   );
 }
