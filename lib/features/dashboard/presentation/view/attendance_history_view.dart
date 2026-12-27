@@ -12,6 +12,7 @@ import 'package:attendance_flutter/core/error/failure.dart';
 
 import '../view_model/state/attendance_history_record.dart';
 import '../view_model/view_model/attendance_history_view_model.dart';
+import '../view_model/widgets/late_reason.dart';
 
 class AttendanceHistoryView extends ConsumerStatefulWidget {
   const AttendanceHistoryView({super.key});
@@ -330,6 +331,30 @@ class _AttendanceHistoryViewState extends ConsumerState<AttendanceHistoryView> {
                       records: visible,
                       controller: _tableScroll,
                     ),
+                  if (visible.any((day) => day.attendance.autoClockedOut))
+                    Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(
+                              text: 'Auto: ',
+                              style: AppText.caption.copyWith(
+                                color: AppColors.warning,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const TextSpan(
+                              text:
+                                  "You didn't clock out, so your shift end "
+                                  'time was used. Send a missing attendance '
+                                  "request if it's wrong.",
+                            ),
+                          ],
+                        ),
+                        style: AppText.caption,
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -409,18 +434,43 @@ class _AttendanceTable extends StatelessWidget {
                           ),
                         ),
                         DataCell(
-                          Text(
-                            day.checkIn == null
-                                ? '\u2014'
-                                : DateTimeUtils.formatTime(day.checkIn!),
+                          Text.rich(
+                            TextSpan(
+                              text: day.checkIn == null
+                                  ? '\u2014'
+                                  : DateTimeUtils.formatTime(day.checkIn!),
+                              children: [
+                                if (day.attendance.lateMinutes > 0)
+                                  TextSpan(
+                                    text:
+                                        '  ${lateDurationLabel(day.attendance.lateMinutes)} late',
+                                    style: const TextStyle(
+                                      color: AppColors.warning,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                              ],
+                            ),
                             softWrap: false,
                           ),
                         ),
                         DataCell(
-                          Text(
-                            day.checkOut == null
-                                ? '\u2014'
-                                : DateTimeUtils.formatTime(day.checkOut!),
+                          Text.rich(
+                            TextSpan(
+                              text: day.checkOut == null
+                                  ? '\u2014'
+                                  : DateTimeUtils.formatTime(day.checkOut!),
+                              children: [
+                                if (day.attendance.autoClockedOut)
+                                  const TextSpan(
+                                    text: '  Auto',
+                                    style: TextStyle(
+                                      color: AppColors.warning,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                              ],
+                            ),
                             softWrap: false,
                           ),
                         ),

@@ -13,10 +13,12 @@ class AttendanceDataSource implements IAttendanceDataSource {
     required double latitude,
     required double longitude,
     required num accuracy,
+    String? lateReason,
   }) async {
     final response = await _apiClient.post(
       ApiEndpoints.clockIn,
       data: {
+        "lateReason": ?lateReason,
         "location": {
           "latitude": latitude,
           "longitude": longitude,
@@ -49,6 +51,17 @@ class AttendanceDataSource implements IAttendanceDataSource {
     final newResponse = response.data;
     return AttendanceModel.fromJson(
       newResponse["data"] as Map<String, dynamic>,
+    );
+  }
+
+  @override
+  Future<AttendanceModel> submitLateReason({required String reason}) async {
+    final response = await _apiClient.patch(
+      ApiEndpoints.lateReason,
+      data: {'lateReason': reason},
+    );
+    return AttendanceModel.fromJson(
+      response.data['data'] as Map<String, dynamic>,
     );
   }
 

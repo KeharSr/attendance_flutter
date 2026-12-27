@@ -708,6 +708,14 @@ void main() {
     expect(container.read(notificationViewModelProvider).foreground, isNull);
   });
 
+  test('shift reminders open attendance', () {
+    for (final type in ['clock_in_reminder', 'clock_out_reminder']) {
+      final reminder = AppNotification(type: type);
+      expect(reminder.destination, NotificationDestination.attendance);
+      expect(reminder.isAttendanceReminder, isTrue);
+    }
+  });
+
   test('Firebase data is mapped to a framework-independent reminder', () {
     final notification = NotificationModel.fromRemoteMessage(
       const RemoteMessage(

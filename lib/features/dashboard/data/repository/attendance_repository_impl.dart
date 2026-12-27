@@ -15,17 +15,36 @@ class AttendanceRepositoryImpl implements IAttendanceRepository {
     required double latitude,
     required double longitude,
     required num accuracy,
+    String? lateReason,
   }) async {
     try {
       final result = await _attendanceDataSource.clockIn(
         latitude: latitude,
         longitude: longitude,
         accuracy: accuracy,
+        lateReason: lateReason,
       );
 
       final resultToEntity = result.toEntity();
 
       return Right((resultToEntity));
+    } on ApiException catch (error) {
+      if (error.data case {
+        'data': {
+          'code': 'LATE_REASON_REQUIRED',
+          'late_minutes': final int lateMinutes,
+        },
+      }) {
+        return Left(
+          LateReasonRequiredFailure(
+            message: error.message,
+            lateMinutes: lateMinutes,
+          ),
+        );
+      }
+      return Left(
+        ServerFailure(message: error.message, statusCode: error.statusCode),
+      );
     } catch (e) {
       return Left(ServerFailure(message: e.toString()));
     }
@@ -49,6 +68,26 @@ class AttendanceRepositoryImpl implements IAttendanceRepository {
       return Right((resultToEntity));
     } catch (e) {
       return Left(ServerFailure(message: e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, AttendanceEntity>> submitLateReason({
+    required String reason,
+  }) async {
+    try {
+      final result = await _attendanceDataSource.submitLateReason(
+        reason: reason,
+      );
+      return Right(result.toEntity());
+    } on ApiException catch (error) {
+      return Left(
+        ServerFailure(message: error.message, statusCode: error.statusCode),
+      );
+    } catch (_) {
+      return const Left(
+        ServerFailure(message: 'Unable to save the reason. Please try again.'),
+      );
     }
   }
 

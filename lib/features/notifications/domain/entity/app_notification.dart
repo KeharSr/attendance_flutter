@@ -20,12 +20,19 @@ class AppNotification {
   final String? entityId;
   final String? status;
 
-  bool get isAttendanceReminder => type == 'clock_in' || type == 'clock_out';
+  bool get isAttendanceReminder => const {
+    'clock_in',
+    'clock_out',
+    'clock_in_reminder',
+    'clock_out_reminder',
+  }.contains(type);
 
   NotificationDestination? get destination => switch (type) {
     'login_success' ||
     'clock_in' ||
-    'clock_out' => NotificationDestination.attendance,
+    'clock_out' ||
+    'clock_in_reminder' ||
+    'clock_out_reminder' => NotificationDestination.attendance,
     'leave_approved' || 'leave_rejected' => NotificationDestination.leave,
     'overtime_approved' ||
     'overtime_rejected' => NotificationDestination.overtime,

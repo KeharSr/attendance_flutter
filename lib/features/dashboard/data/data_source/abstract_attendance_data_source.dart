@@ -5,6 +5,7 @@ abstract interface class IAttendanceDataSource {
     required double latitude,
     required double longitude,
     required num accuracy,
+    String? lateReason,
   });
 
   Future<AttendanceModel> clockOut({
@@ -12,6 +13,8 @@ abstract interface class IAttendanceDataSource {
     required double longitude,
     required num accuracy,
   });
+
+  Future<AttendanceModel> submitLateReason({required String reason});
 
   Future<AttendanceModel?> fetchTodayAttendance();
 

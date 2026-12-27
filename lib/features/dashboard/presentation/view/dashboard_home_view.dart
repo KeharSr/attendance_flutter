@@ -3,6 +3,7 @@ import 'package:attendance_flutter/core/common/app_card.dart';
 import 'package:attendance_flutter/core/common/app_theme.dart';
 
 import 'package:attendance_flutter/features/dashboard/presentation/view_model/widgets/attendance_clock.dart';
+import 'package:attendance_flutter/features/dashboard/presentation/view_model/widgets/late_reason.dart';
 import 'package:attendance_flutter/core/common/app_snackbar.dart';
 import 'package:attendance_flutter/core/common/date_time_utils.dart';
 import 'package:attendance_flutter/core/common/empty_widget.dart';
@@ -22,6 +23,9 @@ class _DashboardHomeViewState extends ConsumerState<DashboardHomeView> {
   late final AppLifecycleListener _lifecycle;
   bool _refreshAfterCurrentRequest = false;
 
+  /// Kept so a failed clock-in doesn't make the user type the reason again.
+  String _lateReason = '';
+
   @override
   void initState() {
     super.initState();
@@ -33,6 +37,25 @@ class _DashboardHomeViewState extends ConsumerState<DashboardHomeView> {
 
   Future<void> _refresh() =>
       ref.read(attendanceViewModelProvider.notifier).todayAttendance();
+
+  /// A late user can't clock in without giving a reason.
+  Future<void> _clockIn() async {
+    final notifier = ref.read(attendanceViewModelProvider.notifier);
+    var lateMinutes = await notifier.checkLateMinutes();
+    if (lateMinutes == 0) {
+      // Null when done; otherwise the server found the user late.
+      lateMinutes = await notifier.clockInAttendance();
+    }
+    if (lateMinutes == null || !mounted) return;
+    final reason = await askLateReason(
+      context,
+      lateMinutes,
+      initialReason: _lateReason,
+    );
+    if (reason == null || !mounted) return;
+    _lateReason = reason;
+    await notifier.clockInAttendance(lateReason: reason);
+  }
 
   void _refreshForNewDay() {
     final attendance = ref.read(attendanceViewModelProvider);
@@ -79,6 +102,20 @@ class _DashboardHomeViewState extends ConsumerState<DashboardHomeView> {
       if (previous?.errorMessage != next.errorMessage &&
           next.errorMessage != null) {
         AppSnackBar.error(context, next.errorMessage!);
+      }
+      // The reason is missing only if sending it failed, or the server alone
+      // found the clock-in late. The card stays as a reminder.
+      final clockedIn =
+          previous != null &&
+          previous.isLoading &&
+          !next.isLoading &&
+          previous.attendance?.id != next.attendance?.id;
+      if (clockedIn && (next.attendance?.needsLateReason ?? false)) {
+        showLateReasonDialog(
+          context,
+          next.attendance!.lateMinutes,
+          initialReason: _lateReason,
+        );
       }
     });
     final record = attendance.attendance;
@@ -157,6 +194,13 @@ class _DashboardHomeViewState extends ConsumerState<DashboardHomeView> {
                     ),
                   const SizedBox(height: 12),
                 ],
+                if (todayRecord != null && todayRecord.needsLateReason) ...[
+                  LateReasonCard(
+                    lateMinutes: todayRecord.lateMinutes,
+                    initialReason: _lateReason,
+                  ),
+                  const SizedBox(height: 12),
+                ],
                 AttendanceClock(
                   now: now,
                   working: working,
@@ -172,16 +216,11 @@ class _DashboardHomeViewState extends ConsumerState<DashboardHomeView> {
                           completedToday ||
                           (record != null && !isToday)
                       ? null
-                      : () {
-                          final notifier = ref.read(
-                            attendanceViewModelProvider.notifier,
-                          );
-                          if (working) {
-                            notifier.clockOutAttendance();
-                          } else {
-                            notifier.clockInAttendance();
-                          }
-                        },
+                      : working
+                      ? ref
+                            .read(attendanceViewModelProvider.notifier)
+                            .clockOutAttendance
+                      : _clockIn,
                 ),
               ],
             ),

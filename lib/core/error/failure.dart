@@ -20,3 +20,16 @@ class ServerFailure extends Failure {
   @override
   List<Object?> get props => [statusCode, message];
 }
+
+/// The clock-in was refused because the user is late and gave no reason.
+class LateReasonRequiredFailure extends Failure {
+  const LateReasonRequiredFailure({
+    required super.message,
+    required this.lateMinutes,
+  });
+
+  final int lateMinutes;
+
+  @override
+  List<Object?> get props => [message, lateMinutes];
+}

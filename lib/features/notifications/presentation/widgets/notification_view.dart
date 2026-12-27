@@ -136,8 +136,8 @@ class _NotificationRow extends StatelessWidget {
 
   IconData get icon => switch (item.type) {
     'login_success' => LucideIcons.logIn,
-    'clock_in' => LucideIcons.alarmClock,
-    'clock_out' => LucideIcons.clock,
+    'clock_in' || 'clock_in_reminder' => LucideIcons.alarmClock,
+    'clock_out' || 'clock_out_reminder' => LucideIcons.clock,
     'leave_approved' || 'leave_rejected' => LucideIcons.calendarCheck,
     'overtime_approved' || 'overtime_rejected' => LucideIcons.clockPlus,
     'missing_attendance_approved' ||
